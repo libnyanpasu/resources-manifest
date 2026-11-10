@@ -3,8 +3,10 @@
 // alpha versions through the manifest's own remote version plans, and compiles
 // the template through @manifest/runtime (design §9.7).
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
-import { isDeepStrictEqual, parseArgs } from "node:util";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
+import { Command, CommanderError } from "@commander-js/extra-typings";
 import type {
   AssetSnapshot,
   ManifestSnapshot,
@@ -24,9 +26,9 @@ import {
   validateManifest,
   type RemoteResponseInput,
 } from "@manifest/runtime";
+import type { GeneratorConfig } from "./config.ts";
 import { getJson, getText, type HttpOptions } from "./http.ts";
 import { summarize } from "./summary.ts";
-import { TEMPLATE } from "./template.ts";
 
 export const GITHUB_API = "https://api.github.com";
 const PAGE_SIZE = 100;
@@ -35,7 +37,7 @@ const DIGEST = /^(md5:[0-9a-f]{32}|sha256:[0-9a-f]{64}|sha512:[0-9a-f]{128})$/;
 export interface GenerateOptions extends HttpOptions {
   /** Directory receiving resources.json, snapshot.json and summary.md. */
   out: string;
-  template?: ResourceManifestTemplate;
+  template: ResourceManifestTemplate;
   /** GitHub REST API base URL. */
   api?: string;
   /** Run start time; written as observed_at and updated_at. */
@@ -342,7 +344,7 @@ async function replace(path: string, text: string): Promise<void> {
 
 /** Generates the manifest; returns whether the output files were written. */
 export async function generate(options: GenerateOptions): Promise<boolean> {
-  const template = options.template ?? TEMPLATE;
+  const template = options.template;
   const now = (options.now ?? new Date()).toISOString();
   const context: Context = {
     api: options.api ?? GITHUB_API,
@@ -392,19 +394,108 @@ export async function generate(options: GenerateOptions): Promise<boolean> {
   return true;
 }
 
+function hostError(code: string, path: string, message: string) {
+  return new ManifestRuntimeError({ code, path, message, fields: {} });
+}
+
+function configError(path: string, message: string) {
+  return hostError("config.invalid", path, `${path}: ${message}`);
+}
+
+function optionalString(value: unknown, path: string): void {
+  if (value !== undefined && typeof value !== "string") {
+    throw configError(path, "expected a string");
+  }
+}
+
+/**
+ * Checks the fields a config file's types promise. The template is decoded
+ * strictly by the compiler, so only its presence is checked here.
+ */
+function checkConfig(value: unknown): GeneratorConfig {
+  const isObject = (item: unknown): item is Record<string, unknown> =>
+    typeof item === "object" && item !== null && !Array.isArray(item);
+  if (!isObject(value)) {
+    throw configError("config", "the default export must be a config object");
+  }
+  if (!isObject(value.template)) {
+    throw configError("config.template", "expected a template object");
+  }
+  optionalString(value.out, "config.out");
+  if (value.github !== undefined) {
+    if (!isObject(value.github)) {
+      throw configError("config.github", "expected an object");
+    }
+    optionalString(value.github.api, "config.github.api");
+    optionalString(value.github.tokenEnv, "config.github.tokenEnv");
+  }
+  return value as unknown as GeneratorConfig;
+}
+
+function command() {
+  return new Command()
+    .name("manifest-generate")
+    .description(
+      "Generates the resource manifest described by a config file (design §9.10).",
+    )
+    .option("-c, --config <path>", "config file", "manifest.config.ts")
+    .option("-o, --out <dir>", "output directory; overrides the config")
+    .exitOverride()
+    .configureOutput({ writeErr: () => {} });
+}
+
+/**
+ * Runs the command line: loads the config, then generates. Environment
+ * variables come from `env`. Returns whether output files were written, or
+ * `undefined` when only help was shown.
+ */
+export async function run(
+  argv: string[],
+  env: Record<string, string | undefined> = process.env,
+  log: (line: string) => void = (line) => console.log(line),
+): Promise<boolean | undefined> {
+  const program = command();
+  try {
+    program.parse(argv, { from: "user" });
+  } catch (error) {
+    if (!(error instanceof CommanderError)) throw error;
+    if (error.code === "commander.helpDisplayed") return undefined;
+    throw hostError(
+      "cli.invalid_args",
+      "arg.argv",
+      error.message.replace(/^error: /, ""),
+    );
+  }
+  const options = program.opts();
+
+  const file = resolve(options.config);
+  const loaded = (await import(pathToFileURL(file).href)) as {
+    default?: unknown;
+  };
+  const config = checkConfig(loaded.default);
+  const out =
+    options.out ??
+    (config.out === undefined ? undefined : resolve(dirname(file), config.out));
+  if (out === undefined) {
+    throw hostError(
+      "cli.invalid_args",
+      "arg.argv",
+      "--out <dir> is required when the config sets no out",
+    );
+  }
+
+  return await generate({
+    out,
+    template: config.template,
+    api: config.github?.api,
+    token: env[config.github?.tokenEnv ?? "GITHUB_TOKEN"] || undefined,
+    log,
+  });
+}
+
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   try {
-    const { values } = parseArgs({
-      args: argv,
-      options: { out: { type: "string" } },
-      strict: true,
-    });
-    if (!values.out) throw new Error("--out <directory> is required");
-    await generate({
-      out: values.out,
-      token: process.env.GITHUB_TOKEN,
-      log: (line) => console.log(line),
-    });
+    await run(argv);
   } catch (error) {
     const code =
       error instanceof ManifestRuntimeError ? error.code : "generate.failed";

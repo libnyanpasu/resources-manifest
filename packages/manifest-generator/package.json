@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": "./main.ts",
+  "exports": {
+    ".": "./main.ts",
+    "./config": "./config.ts"
+  },
   "bin": {
     "manifest-generate": "./main.ts"
   },
@@ -12,8 +15,10 @@
     "start": "node main.ts"
   },
   "dependencies": {
+    "@commander-js/extra-typings": "15.0.0",
     "@manifest/metadata": "workspace:*",
-    "@manifest/runtime": "workspace:*"
+    "@manifest/runtime": "workspace:*",
+    "commander": "15.0.0"
   },
   "devDependencies": {
     "ajv": "8.20.0"

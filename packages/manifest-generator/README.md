@@ -1,29 +1,53 @@
 # @manifest/generator
 
-Generates the v2 resource manifest for the cores clash-nyanpasu ships: Mihomo,
-Meow and Clash Rust. Compilation runs in the wasm core through
-`@manifest/runtime`; run `pnpm run build:wasm` first.
+Generates the v2 resource manifest described by a config file: by default the
+cores clash-nyanpasu ships (Mihomo, Meow and Clash Rust) and its geodata.
+Compilation runs in the wasm core through `@manifest/runtime`; run
+`pnpm run build:wasm` first.
 
 ```sh
 GITHUB_TOKEN=... pnpm --filter @manifest/generator run start --out ./manifest
 ```
 
-The package command is `manifest-generate`. `--out` is required and receives
-`resources.json`, `snapshot.json` and `summary.md`. `GITHUB_TOKEN` is optional; it raises the
-GitHub REST API rate limit and is sent only to `https://api.github.com`. GitHub
-IDs are read from the response text, so the snapshot keeps every digit.
+The package command is `manifest-generate [-c, --config <path>] [-o, --out <dir>]`
+(`--help` lists the options). `--config` defaults to `manifest.config.ts` in the
+current directory. The output directory receives `resources.json`,
+`snapshot.json` and `summary.md`; `--out` overrides the config's `out`, and one
+of them is required. The token is optional; it raises the GitHub REST API rate
+limit and is sent only to `https://api.github.com`. GitHub IDs are read from the
+response text, so the snapshot keeps every digit.
+
+## Config
+
+A config file default-exports `defineConfig({ ... })` from
+`@manifest/generator/config` and is imported directly through Node's type
+stripping, so `pnpm run typecheck` checks it (design §9.10):
+
+- `template`: the authored template, decoded strictly by the compiler;
+- `out`: the output directory, relative to the config file;
+- `github.api`: the REST API base URL, `https://api.github.com` by default;
+- `github.tokenEnv`: the environment variable holding the token,
+  `GITHUB_TOKEN` by default.
+
+Secrets never appear in the config; it names the environment variables that
+hold them. A field of the wrong type fails with `config.invalid` before any
+request is made, naming the field.
 
 ## What it produces
 
-[`template.ts`](template.ts) is the authored template (design §9.4). Each
-resource has a `stable` variant with the newest eight releases as static
-history and an `alpha` variant resolved remotely; both hold, for every
-platform, the build that runs on clash-nyanpasu's minimum systems and are the
-platform defaults. Upstream builds that need more or link differently, such as
-Mihomo's x86-64-v3 or Clash Rust's glibc, musl and static-CRT builds, are
-optional variants beside them, tagged with `cpu`, `libc` or `crt` on top of the
-channel tag and covering only the platforms where they differ. The template
-declares where releases come from; it carries no history, fallback or checksum.
+The default config [`manifest.config.ts`](manifest.config.ts) holds the
+authored template (design §9.4, §9.9). Each core resource (category `core`) has
+a `stable` variant with the newest eight releases as static history and an
+`alpha` variant resolved remotely; both hold, for every platform, the build
+that runs on clash-nyanpasu's minimum systems and are the platform defaults.
+Upstream builds that need more or link differently, such as Mihomo's x86-64-v3
+or Clash Rust's glibc, musl and static-CRT builds, are optional variants beside
+them, tagged with `cpu`, `libc` or `crt` on top of the channel tag and covering
+only the platforms where they differ. Each geodata resource (category
+`geodata`) has one `latest` variant whose artifact covers every platform,
+resolved remotely from the rolling release of MetaCubeX/meta-rules-dat. The
+template declares where releases come from; it carries no history, fallback or
+checksum.
 
 A run:
 

@@ -26,9 +26,9 @@ import {
   validateManifest,
 } from "@manifest/runtime";
 import { getJson } from "./http.ts";
-import { generate } from "./main.ts";
+import { generate, run } from "./main.ts";
 import { summarize } from "./summary.ts";
-import { TEMPLATE } from "./template.ts";
+import config from "./manifest.config.ts";
 
 const NOW = new Date("2026-11-09T12:00:00Z");
 const digest = (byte: string) => `sha256:${byte.repeat(32)}`;
@@ -463,6 +463,93 @@ test("an alpha artifact for any platform is observed on every platform", async (
   }
 });
 
+/** Writes a config file exporting `body` through `defineConfig`. */
+async function writeConfig(
+  directory: string,
+  name: string,
+  body: string,
+): Promise<string> {
+  const file = join(directory, name);
+  await writeFile(
+    file,
+    `import { defineConfig } from "@manifest/generator/config";
+export default defineConfig(${body});
+`,
+  );
+  return file;
+}
+
+test("the command line loads a config and writes to its out directory", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const directory = await output(t);
+  const file = await writeConfig(
+    directory,
+    "manifest.config.ts",
+    JSON.stringify({
+      template: template(server.base),
+      out: "manifest",
+      github: { api: `${server.base}/api` },
+    }),
+  );
+
+  assert.equal(await run(["--config", file], {}, () => {}), true);
+  const { manifest } = await written(join(directory, "manifest"));
+  assert.deepEqual(Object.keys(manifest.resources), ["sample"]);
+
+  // --out overrides the config's directory.
+  const other = await output(t);
+  assert.equal(await run(["-c", file, "-o", other], {}, () => {}), true);
+  assert.deepEqual((await readdir(other)).sort(), [
+    "resources.json",
+    "snapshot.json",
+    "summary.md",
+  ]);
+});
+
+test("invalid configs and arguments fail with their code and path", async (t) => {
+  const directory = await output(t);
+  const template = JSON.stringify({ manifest_version: "2.0" });
+  const fails = async (
+    argv: string[],
+    code: string,
+    path: string,
+  ): Promise<void> => {
+    await assert.rejects(
+      run(argv, {}, () => {}),
+      (error: unknown) =>
+        error instanceof ManifestRuntimeError &&
+        error.code === code &&
+        error.path === path,
+    );
+  };
+
+  const cases: [string, string][] = [
+    ["42", "config"],
+    ["{}", "config.template"],
+    [`{ template: ${template}, out: 1 }`, "config.out"],
+    [`{ template: ${template}, github: [] }`, "config.github"],
+    [`{ template: ${template}, github: { api: 1 } }`, "config.github.api"],
+    [
+      `{ template: ${template}, github: { tokenEnv: 3 } }`,
+      "config.github.tokenEnv",
+    ],
+  ];
+  for (const [index, [body, path]] of cases.entries()) {
+    const file = await writeConfig(directory, `invalid-${index}.ts`, body);
+    await fails(["-c", file, "-o", directory], "config.invalid", path);
+  }
+
+  const noOut = await writeConfig(
+    directory,
+    "no-out.ts",
+    `{ template: ${template} }`,
+  );
+  await fails(["-c", noOut], "cli.invalid_args", "arg.argv");
+  await fails(["-c", noOut, "--bogus"], "cli.invalid_args", "arg.argv");
+  await fails(["-c"], "cli.invalid_args", "arg.argv");
+});
+
 test("unchanged runs keep every file; incomplete output is rewritten", async (t) => {
   const server = await upstream(t);
   seed(server.releases);
@@ -605,7 +692,9 @@ test("the production template compiles and plans every alpha version", async () 
     geoip: "2026-11-10T04",
     geosite: "2026-11-10T04",
   };
-  for (const [resourceId, resource] of Object.entries(TEMPLATE.resources)) {
+  for (const [resourceId, resource] of Object.entries(
+    config.template.resources,
+  )) {
     const artifacts = new Set(
       resource.variants.flatMap((variant) =>
         Object.values(variant.artifacts).map((artifact) => artifact.artifact),
@@ -635,7 +724,11 @@ test("the production template compiles and plans every alpha version", async () 
     );
   }
 
-  const manifest = compileManifest(TEMPLATE, snapshot, NOW.toISOString());
+  const manifest = compileManifest(
+    config.template,
+    snapshot,
+    NOW.toISOString(),
+  );
   using validated = validateManifest(manifest);
   // A composite version lists its parts in plan order, then its format.
   assert.ok(
@@ -645,8 +738,8 @@ test("the production template compiles and plans every alpha version", async () 
         "| `alpha` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu-static-crt` | `0.10.11-alpha+sha.bd22442` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |",
       ),
   );
-  const cores = Object.keys(TEMPLATE.resources).filter(
-    (resourceId) => TEMPLATE.resources[resourceId]!.category === "core",
+  const cores = Object.keys(config.template.resources).filter(
+    (resourceId) => config.template.resources[resourceId]!.category === "core",
   );
   assert.deepEqual(cores, ["clash_rs", "meow", "mihomo"]);
   const plans = cores.map((resourceId) => {
