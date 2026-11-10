@@ -42,6 +42,7 @@
 | PR-D3 | D3                     | D2     | P3     | generator（design §9.4、§9.7）            |
 | PR-R  | R1 → R2 → R3           | D3     | P3     | 可读性调整（design §9.8）                 |
 | PR-O  | O                      | R      | P3     | 可选构建变体（design §9.4 修订）          |
+| PR-G  | G1 → G2 → G3 → G4      | O      | P3     | 资源分类与 geodata（design §9.9）         |
 | —     | D5、D6                 | D3     | P3     | 里程碑卡，开工前细化                      |
 
 ---
@@ -436,6 +437,17 @@
 **验证**
 
 - 真实上游运行：每个可选产物都出现在 latest release 中，alpha 各产物观测到同一版本；manifest 中 16 个变体、60 个产物。
+
+## G — 资源分类与平台无关产物（design §9.9）
+
+- [ ] G1：`category` 加入模板与 compiled resource，编译时带出；`validate.ids` 增加 `category`；一致性测试集、生成的 TS 与 Schema、`docs/design/manifest-v2.md` 同步修订。
+- [ ] G2：模板 `artifacts` 接受 `any` 并在编译时展开；一致性用例覆盖展开、平台条目覆盖 `any`、缺失资产只报一次；generator 观测版本时按展开后的平台找到作者写的条目。
+- [ ] G3：generator 模板新增 `geoip`、`geosite`、`country_mmdb`；内核标为 `core`。
+- [ ] G4：viewer 显示 category 并按 category 筛选。
+
+**验证**
+
+- 真实上游运行：三个 geodata resource 各观测到一个版本，六个平台的产物相同且带 digest。
 
 ## 里程碑卡
 

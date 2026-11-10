@@ -1029,6 +1029,24 @@ D3 对真实上游生成的 manifest 约 68.7 KB，最深 12 层。可读性评�
    - clash-rs alpha 的两个 part 改用它：`stable` 为 `{ pointer: "/tag_name", pattern: "^v?([0-9].*)$" }`，`commit` 为 `{ pointer: "/sha", pattern: "^([0-9a-f]{7})[0-9a-f]{33}$" }`。
 3. **generator 写出 `summary.md`：** 只从编译出的 manifest 生成，供审阅，不属于 wire 格式。每个 resource 一张表，每行一个变体与平台：产物名、版本（static 为 `latest` 与历史条数，remote 为 fallback 版本）、版本来源（static 历史，或 remote 每个 part 的 registry、artifact 与 parser 类型）、`artifact_checksum_kind` 得到的 kind。它在 `resources.json` 之后以同样方式写出；跳过写入的条件增加一条：已有的 `summary.md` 与由已有 manifest 生成的内容相同。
 
+### 9.9 资源分类与平台无关产物（2026-11-10）
+
+clash-nyanpasu 除内核外还要分发 geodata 与 wintun。以下扩充 §9.4 的收录范围。
+
+1. **`category`：** `ResourceTemplate` 与 compiled `ResourceDefinition` 新增必填字段 `category`，是供宿主按类筛选的命名空间，例如 `core`、`geodata`。它不参与资源身份：resource key 仍在整个 manifest 内唯一，改变分类不等于改名。ID 采用 tag ID 的语法，UI 以它为翻译 key。`validate_manifest` 对非法 ID 报 `validate.ids`，`kind` 为 `category`，`reason` 只有 `invalid`，path 为 `R.category`。2.0 尚未发布（O-11），所以直接设为必填。
+2. **模板的 `any` 产物：** 模板变体的 `artifacts` 除平台外还接受 `any` 键，表示所有没有单独条目的平台。
+   - 只在模板中存在：编译时 `any` 展开为每个这样的平台，compiled manifest 仍只有平台键。选择、默认变体、计划、kind 与宿主语义都不变。
+   - 每个展开的平台照常渲染，内置变量 `{platform}` 得到各自的平台。
+   - 模板侧的错误 path 用作者写的键（`<V>.artifacts.any…`），多个平台得到的相同错误只报一次，与编译器对共享同一输入的产物的处理一致；`output.` 侧的 path 用展开后的平台。
+   - 不采用 compiled 侧的 `any` 键：选择、默认变体与 kind 都要增加回退规则，而且宿主看不到平台键时只能放弃该产物。展开带来的重复只在生成的 manifest 中。
+3. **geodata：** 新增三个 resource，`category` 为 `geodata`，与 clash-nyanpasu `scripts/src/prepare/check.ts` 下载的文件相同。三者互不替代，宿主同时需要，所以是三个 resource，而不是一个 resource 的三个变体。
+   - `geoip`：`geoip.dat`；`geosite`：`geosite.dat`；`country_mmdb`：`country.mmdb`；都来自 MetaCubeX/meta-rules-dat 每天重新发布的 `latest` release。
+   - 每个 resource 一个变体 `latest`，不带 tag；产物用 `any`，是绑定 `tag` 来源 `latest` 的 remote 产物，checksum 用 `github-release-assets`。
+   - 版本取 `github-api` 的 `releases/tags/latest`，`json` parser `{ pointer: "/published_at", pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2})" }`，例如 `2026-11-10T04`。release 名称含空格、`published_at` 含 `:`，都不满足 `VersionLabel`；`latest` tag 本身不随发布移动（2026-11-10 核对仍指向 2026-06-05 的提交），提交 SHA 不能区分版本。
+   - 内核三个 resource 的 `category` 为 `core`。
+4. **wintun 暂不收录：** 它发布在 wintun.net，不是 GitHub release，generator 的抓取（§9.7 第 2 条）不覆盖；收录需要另行设计非 GitHub 的 release 来源。
+5. **viewer：** 显示每个产物所属的 category，并可按 category 筛选。
+
 ---
 
 ## 10. 迁移不变量
