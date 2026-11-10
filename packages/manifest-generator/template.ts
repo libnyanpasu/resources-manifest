@@ -1,4 +1,5 @@
-// The authored template of the cores clash-nyanpasu ships (design §9.4).
+// The authored template of the cores (design §9.4) and geodata (design §9.9)
+// clash-nyanpasu ships.
 //
 // clash-nyanpasu's minimum systems are the floor: macOS 12.6, Windows 10,
 // Linux with glibc 2.35, and x86_64 CPUs with AES-NI (hence x86-64-v2). The
@@ -292,6 +293,51 @@ const clashRs = resource({
   }),
 });
 
+/**
+ * One geodata file from the `latest` release of MetaCubeX/meta-rules-dat,
+ * republished daily and the same on every platform. The version is the hour
+ * the release was published: its name has spaces, `published_at` has colons,
+ * and the `latest` tag itself does not move.
+ */
+function geodata(name: string, artifact: string): ResourceTemplate {
+  return {
+    name,
+    category: "geodata",
+    registry: "github-release",
+    source: { owner: "MetaCubeX", repo: "meta-rules-dat", release: "latest" },
+    tags: {},
+    releases: { latest: { type: "tag", tag: "latest" } },
+    variants: [
+      {
+        id: "latest",
+        name: "Latest",
+        tags: [],
+        artifacts: {
+          any: {
+            artifact,
+            version: {
+              type: "remote",
+              releases: "latest",
+              latest: {
+                resource: {
+                  registry: "github-api",
+                  artifact: "releases/tags/{release}",
+                },
+                parser: {
+                  type: "json",
+                  pointer: "/published_at",
+                  pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2})",
+                },
+              },
+              checksum: GITHUB_ASSETS_CHECKSUM,
+            },
+          },
+        },
+      },
+    ],
+  };
+}
+
 export const TEMPLATE: ResourceManifestTemplate = {
   manifest_version: "2.0",
   registries: {
@@ -326,5 +372,12 @@ export const TEMPLATE: ResourceManifestTemplate = {
       priority: 10,
     },
   },
-  resources: { clash_rs: clashRs, meow, mihomo },
+  resources: {
+    clash_rs: clashRs,
+    meow,
+    mihomo,
+    country_mmdb: geodata("Country MMDB", "country.mmdb"),
+    geoip: geodata("GeoIP", "geoip.dat"),
+    geosite: geodata("GeoSite", "geosite.dat"),
+  },
 };

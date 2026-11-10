@@ -597,10 +597,13 @@ test("the production template compiles and plans every alpha version", async () 
     observed_at: NOW.toISOString(),
     resources: {},
   };
-  const version = {
+  const version: Record<string, string> = {
     clash_rs: "0.10.11-alpha+sha.bd22442",
     meow: "alpha-3d2d196",
     mihomo: "alpha-478af2a",
+    country_mmdb: "2026-11-10T04",
+    geoip: "2026-11-10T04",
+    geosite: "2026-11-10T04",
   };
   for (const [resourceId, resource] of Object.entries(TEMPLATE.resources)) {
     const artifacts = new Set(
@@ -621,11 +624,15 @@ test("the production template compiles and plans every alpha version", async () 
       url: "https://api.github.com/repos/o/r/releases/1",
       assets: names(tag),
     });
-    const alpha = version[resourceId as keyof typeof version];
-    snapshot.resources[resourceId] = {
-      stable: { type: "history", releases: [release("v1.0.0")] },
-      alpha: { type: "tag", version: alpha, release: release(alpha) },
-    };
+    const observed = version[resourceId]!;
+    snapshot.resources[resourceId] = Object.fromEntries(
+      Object.entries(resource.releases).map(([sourceId, source]) => [
+        sourceId,
+        source.type === "history"
+          ? { type: "history", releases: [release("v1.0.0")] }
+          : { type: "tag", version: observed, release: release(observed) },
+      ]),
+    );
   }
 
   const manifest = compileManifest(TEMPLATE, snapshot, NOW.toISOString());
@@ -638,7 +645,11 @@ test("the production template compiles and plans every alpha version", async () 
         "| `alpha` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu-static-crt` | `0.10.11-alpha+sha.bd22442` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |",
       ),
   );
-  const plans = Object.keys(TEMPLATE.resources).map((resourceId) => {
+  const cores = Object.keys(TEMPLATE.resources).filter(
+    (resourceId) => TEMPLATE.resources[resourceId]!.category === "core",
+  );
+  assert.deepEqual(cores, ["clash_rs", "meow", "mihomo"]);
+  const plans = cores.map((resourceId) => {
     using selected = selectVariant(validated, resourceId, "linux-aarch64", {
       tags: ["channel:alpha"],
     });
@@ -708,8 +719,40 @@ test("the production template compiles and plans every alpha version", async () 
         "channel:alpha windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
         "channel:alpha+cpu:x86-64-v3 windows-x86_64,linux-amd64,darwin-x64",
       ],
+      // Design §9.9: one untagged variant whose `any` artifact covers every
+      // platform.
+      country_mmdb: [
+        " windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
+      ],
+      geoip: [
+        " windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
+      ],
+      geosite: [
+        " windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
+      ],
     },
   );
+
+  // Every platform gets the same geodata file, versioned by the hour the
+  // `latest` release was published.
+  for (const [resourceId, artifact] of [
+    ["country_mmdb", "country.mmdb"],
+    ["geoip", "geoip.dat"],
+    ["geosite", "geosite.dat"],
+  ] as const) {
+    assert.equal(manifest.resources[resourceId]!.category, "geodata");
+    using selected = selectVariant(validated, resourceId, "darwin-arm64", {});
+    assert.equal(selected.value.artifacts["darwin-arm64"]!.artifact, artifact);
+    using plan = planVersion(selected);
+    assert.deepEqual(
+      plan.value.remote!.parts.map((part) => part.request.canonical_url),
+      [
+        "https://api.github.com/repos/MetaCubeX/meta-rules-dat/releases/tags/latest",
+      ],
+    );
+    const body = JSON.stringify({ published_at: "2026-11-10T04:16:11Z" });
+    assert.equal(finishVersion(plan, [{ body, headers: [] }]), "2026-11-10T04");
+  }
 
   // Hosts pick an optional build by its exact tags; the default needs none.
   const pick = (
