@@ -740,6 +740,40 @@ D0–D4 在 2026-11-09 细化为卡片粒度（`tasks.md`），细则见 §9.2�
    - Rust 宿主直接依赖 crate；Node 宿主通过 `manifest-wasm` 与 `@manifest/runtime` 调用 `sign` / `verifySign`。downloader 的命令行开关在 D5 卡中确定。
 5. **限制：** D5 完成前，`authoritative` 只表示"内嵌在 manifest 中"，宿主不验证签名。签名不防回滚，即重放更早的已签名 manifest；需要时另行设计。
 
+**2026-11-10 D5 细化。** 以下补全上面留给 D5 卡的决定。
+
+1. **实现：** 选 `minisign` 0.10.0。`minisign-verify` 只能验证，满足不了 generator 的签名。它在 `wasm32-unknown-unknown` 上经 `getrandom` 的 `wasm_js` 取随机数。原生目标会带上 `rpassword` 与按路径读写的辅助函数，`manifest-signature` 都不调用：先判断私钥是否加密再解密，从不交互读取口令，也不读写文件。
+   - wasm 实测（O-8 的方法，Node v26.12.1）：raw 1,962,057 B，gzip 658,610 B（预算 803,226 B），`initSync` 五次 2.432、2.514、2.459、2.538、9.029 ms，中位数 2.514 ms（预算 10 ms）。Node 下用加密私钥签名约 130 ms（含 scrypt），验证约 2 ms。
+2. **文本格式：** 公钥接受 `.pub` 文件内容或其中的 base64 一行；私钥是 `.key` 文件内容；签名是 `.minisig` 文件内容。加密私钥必须给口令，未加密私钥给了口令也报错（与 minisign 一致）。minisign 0.12 工具生成的未加密私钥（`-W`）校验和为零，crate 自带的解析会拒绝它，因此未加密私钥直接按字节解析、不核对校验和；损坏的私钥只会产生无法验证的签名，generator 的自检会发现。
+3. **签名：** 带固定的 trusted comment 与 untrusted comment，不含时间（wasm 中没有系统时间，manifest 自身有 `updated_at`）。签名含随机数，同一输入每次得到不同签名，都能验证；一致性测试对签名做往返检验，验证用固定 fixture。
+4. **验证：** `trusted` 为空报 `no_trusted_keys`。按签名中的 key ID 找可信公钥，没有同 ID 的报 `untrusted_key`；有则同时验证签名与 trusted comment 的全局签名，都通过才成功，否则报 `verification_failed`。只接受 prehashed（`ED`）签名，旧式签名按验证失败处理。
+5. **错误：** `SignatureError` 用 snafu 定义，`code()`、`fields()` 稳定；`path()` 以函数参数命名。宿主一次解析多把公钥时自行定位为 `arg.trusted[<i>]`，wasm 适配层即如此。只有一种算法时不会出现算法不一致，第二种算法加入时再增加对应错误码。
+
+   | code                              | fields       | path                                                   |
+   | --------------------------------- | ------------ | ------------------------------------------------------ |
+   | `signature.invalid_public_key`    | `{}`         | `arg.public_key`；`verifySign` 中为 `arg.trusted[<i>]` |
+   | `signature.invalid_secret_key`    | `{}`         | `arg.secret_key`                                       |
+   | `signature.passphrase_required`   | `{}`         | `arg.passphrase`                                       |
+   | `signature.unexpected_passphrase` | `{}`         | `arg.passphrase`                                       |
+   | `signature.wrong_passphrase`      | `{}`         | `arg.passphrase`                                       |
+   | `signature.invalid_signature`     | `{}`         | `arg.signature`                                        |
+   | `signature.no_trusted_keys`       | `{}`         | `arg.trusted`                                          |
+   | `signature.untrusted_key`         | `{ key_id }` | `arg.signature`                                        |
+   | `signature.verification_failed`   | `{ key_id }` | `arg.signature`                                        |
+   | `signature.sign_failed`           | `{}`         | `arg.message`                                          |
+
+   `key_id` 与 minisign 显示的一致：小端读出的 16 位大写十六进制。
+
+6. **wasm 与 runtime：** `sign(algorithm, secretKey, passphrase: string | null, message: Uint8Array): string` 与 `verifySign(algorithm, trusted: string[], message: Uint8Array, signature: string): void`，参数都按原始字节；`SignatureAlgorithm` 由 schema generator 导出到 runtime 类型。
+7. **generator：** 配置见 §9.10 的 `signing`。
+   - 签名对象是写出的 `resources.json` 的字节，签名写为同目录的 `resources.json.minisig`。签名后先用配置的公钥验证，私钥与宿主内置的公钥不配对时本次失败。
+   - 跳过写入的条件增加一条：已有签名能以配置的公钥验证已有的 `resources.json`。写出顺序为快照、manifest、签名、summary，中断留下的不配对签名由下一次运行重写。
+   - 没有 `signing` 时不签名：已有的 `.minisig` 不再对应任何 manifest，视为需要重写，写出时删除它。
+   - 密钥对由维护者用 minisign 工具生成（`minisign -G`），本仓库不提供生成命令。
+8. **downloader：** 在解码 manifest 之前对原始字节验签。
+   - `--public-key <key>` 可重复，每个是一把可信公钥（base64 一行，与 `minisign -P` 相同）；`--signature <path|url>` 默认是 manifest 的路径或 URL 加 `.minisig`。
+   - 必须二选一：给出至少一个 `--public-key`，或显式 `--allow-unsigned` 跳过验证并打印警告；两者同时给出或都没有时报 `cli.invalid_args`。
+
 ### 9.2 D4 Clash Rust alpha 的版本来源（O-4）
 
 2026-11-08 核对结果：
@@ -1046,6 +1080,21 @@ clash-nyanpasu 除内核外还要分发 geodata 与 wintun。以下扩充 §9.4 
    - 内核三个 resource 的 `category` 为 `core`。
 4. **wintun 暂不收录：** 它发布在 wintun.net，不是 GitHub release，generator 的抓取（§9.7 第 2 条）不覆盖；收录需要另行设计非 GitHub 的 release 来源。
 5. **viewer：** 显示每个产物所属的 category，并可按 category 筛选。
+
+### 9.10 generator 的配置与命令行（2026-11-10）
+
+模板、release 范围和签名都由维护者决定，不应写死在 generator 的代码里。generator 改为读取配置文件。
+
+1. **配置文件：** `packages/manifest-generator/manifest.config.ts`，默认导出 `defineConfig({ ... })`。`defineConfig` 与类型 `GeneratorConfig` 由 `@manifest/generator/config` 导出。配置由 Node 原生类型剥离直接导入，`pnpm run typecheck` 检查它的类型。原 `template.ts` 的内容（§9.4、§9.9 的内核与 geodata、最低系统、可选变体、历史条数、registry 与 mirror）整体移入该文件，成为默认配置。
+2. **字段：**
+   - `template`：作者写的模板，类型为 `ResourceManifestTemplate`；运行时由编译器严格解码，不另做校验。
+   - `out?`：输出目录，相对配置文件所在目录。
+   - `github?: { api?, tokenEnv? }`：REST API 根地址，默认 `https://api.github.com`；存放 token 的环境变量名，默认 `GITHUB_TOKEN`。token 仍只发往 `https://api.github.com`。
+   - `signing?: { algorithm, publicKey, secretKeyEnv, passphraseEnv? }`：算法、宿主内置的公钥、存放私钥文本与口令的环境变量名。
+   - 秘密只从环境变量读，配置中只写变量名。
+3. **命令行：** 用 `commander` 15.0.0 与 `@commander-js/extra-typings` 15.0.0 解析，选项有类型，`--help` 自动生成：`manifest-generate [-c, --config <path>] [-o, --out <dir>]`。`--config` 默认为当前目录下的 `manifest.config.ts`，`--out` 覆盖配置中的 `out`，两者都没有时报 `cli.invalid_args`。
+4. **加载与校验：** 配置在任何网络请求之前加载。默认导出不是对象、`template` 以外的字段类型不对时报 `config.invalid`，path 为 `config.<字段>`；配置了签名但对应环境变量为空时报 `config.missing_env`，path 为 `env.<变量名>`。
+5. **编程接口：** `generate(options)` 保留，测试仍注入模板、API 地址与时间；命令行把配置转换为同一组选项。
 
 ---
 

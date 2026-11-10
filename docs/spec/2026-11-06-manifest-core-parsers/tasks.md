@@ -43,7 +43,8 @@
 | PR-R  | R1 → R2 → R3           | D3     | P3     | 可读性调整（design §9.8）                 |
 | PR-O  | O                      | R      | P3     | 可选构建变体（design §9.4 修订）          |
 | PR-G  | G1 → G2 → G3 → G4      | O      | P3     | 资源分类与 geodata（design §9.9）         |
-| —     | D5、D6                 | D3     | P3     | 里程碑卡，开工前细化                      |
+| PR-D5 | D5a → P → D5b → D5c    | G      | P3     | 签名与 generator 配置（§9.1、§9.10）      |
+| —     | D6                     | D3     | P3     | 里程碑卡，在 clash-nyanpasu 侧跟踪        |
 
 ---
 
@@ -449,9 +450,24 @@
 
 - 真实上游运行：三个 geodata resource 各观测到一个版本，六个平台的产物相同且带 digest。
 
+## D5 — manifest 签名（design §9.1 2026-11-10 细化）
+
+- [ ] D5a：新增 `manifest-signature`（`sign`、`verify_sign` 与 `signature.*` 错误码）；`manifest-wasm` 与 `@manifest/runtime` 导出 `sign`、`verifySign`；一致性测试集 `signature/` 覆盖往返签名、加密与未加密私钥、口令缺失/多余/错误、轮换中的多把公钥、不可信公钥、篡改的消息与 trusted comment、格式错误的公钥/私钥/签名，Rust 与 Node 执行同名用例；记录 wasm 体积与初始化耗时（O-8）。
+- [ ] D5b：generator 按 §9.1 第 7 条签名、自检与跳过写入；测试覆盖签名可验证、公私钥不配对时失败、签名缺失或不配对时重写、不签名时删除旧签名。
+- [ ] D5c：downloader 按 §9.1 第 8 条验签；测试覆盖通过、篡改、不可信公钥、签名缺失、`--allow-unsigned` 与参数互斥。
+
+**验证**
+
+- 用 `minisign -G` 生成的密钥对真实上游运行 generator，`minisign -Vm resources.json -P <公钥>` 通过，downloader 以同一公钥下载成功。
+
+## P — generator 配置与命令行（design §9.10）
+
+- [ ] `template.ts` 移入 `manifest.config.ts`；`@manifest/generator/config` 导出 `defineConfig` 与 `GeneratorConfig`。
+- [ ] 命令行改用 `commander` 与 `@commander-js/extra-typings`；配置加载与 `config.*`、`cli.invalid_args` 错误。
+- [ ] 测试：默认配置编译出与改动前相同的 manifest；`--out` 覆盖配置；配置字段类型错误与环境变量缺失的错误码与 path。
+
 ## 里程碑卡
 
-### D5、D6 — 签名与退役上游脚本
+### D6 — 退役上游脚本
 
-- D5 按 design §9.1 接入 minisign，范围只覆盖 manifest 本身（O-2）；开工前细化。
 - D6 在 clash-nyanpasu 侧跟踪。
