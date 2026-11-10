@@ -27,6 +27,7 @@
   "resources": {
     "clash_rs": {
       "name": "Clash Rust",
+      "category": "core",
       "registry": "github-release",
       "source": {
         "owner": "Watfaq",
@@ -346,6 +347,7 @@
     },
     "mihomo": {
       "name": "Mihomo",
+      "category": "core",
       "registry": "github-release",
       "source": {
         "owner": "MetaCubeX",

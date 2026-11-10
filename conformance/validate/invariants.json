@@ -13,6 +13,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -95,6 +96,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -193,6 +195,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -277,6 +280,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -405,6 +409,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -524,6 +529,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -649,6 +655,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -743,6 +750,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -828,6 +836,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -926,6 +935,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1038,6 +1048,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1136,6 +1147,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1280,6 +1292,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1388,6 +1401,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1515,6 +1529,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1632,6 +1647,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1739,6 +1755,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1848,6 +1865,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -1965,6 +1983,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2051,6 +2070,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2130,6 +2150,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2206,6 +2227,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2299,6 +2321,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2407,6 +2430,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2494,6 +2518,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2576,6 +2601,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2653,6 +2679,97 @@
     }
   },
   {
+    "name": "validate.ids.invalid_category",
+    "input": {
+      "manifest_version": "2.0",
+      "registries": {
+        "github-release": {
+          "name": "GitHub Releases",
+          "url_template": "https://github.com/{owner}/{repo}/releases/download/{release}/{artifact}"
+        }
+      },
+      "mirrors": {},
+      "resources": {
+        "sample": {
+          "name": "Sample",
+          "category": " bad",
+          "registry": "github-release",
+          "source": {
+            "owner": "example",
+            "repo": "project"
+          },
+          "tags": [
+            {
+              "id": "channel:stable",
+              "name": "Stable",
+              "group": "channel"
+            }
+          ],
+          "default_variants": {
+            "windows-x86_64": "stable",
+            "linux-amd64": "stable"
+          },
+          "variants": [
+            {
+              "id": "stable",
+              "tag_key": "channel:stable",
+              "name": "Stable",
+              "tags": [
+                {
+                  "id": "channel:stable",
+                  "name": "Stable",
+                  "group": "channel"
+                }
+              ],
+              "source": {
+                "release": "{version}"
+              },
+              "artifacts": {
+                "windows-x86_64": {
+                  "artifact": "selected-{version}.zip",
+                  "version": {
+                    "type": "static",
+                    "latest": "v1.2.3",
+                    "releases": [
+                      {
+                        "version": "v1.2.3",
+                        "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                      }
+                    ]
+                  }
+                },
+                "linux-amd64": {
+                  "artifact": "selected-{version}.gz",
+                  "version": {
+                    "type": "static",
+                    "latest": "v1.2.3",
+                    "releases": [
+                      {
+                        "version": "v1.2.3",
+                        "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "validate.ids",
+        "path": "resources.sample.category",
+        "fields": {
+          "kind": "category",
+          "id": " bad",
+          "reason": "invalid"
+        }
+      }
+    }
+  },
+  {
     "name": "validate.ids.invalid_tag",
     "input": {
       "manifest_version": "2.0",
@@ -2666,6 +2783,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2760,6 +2878,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2854,6 +2973,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -2948,6 +3068,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3043,6 +3164,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3148,6 +3270,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3275,6 +3398,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3364,6 +3488,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3461,6 +3586,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3550,6 +3676,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3639,6 +3766,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3728,6 +3856,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3818,6 +3947,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -3917,6 +4047,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4049,6 +4180,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4175,6 +4307,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4265,6 +4398,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4342,6 +4476,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "ghost",
           "source": {
             "owner": "example",
@@ -4431,6 +4566,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4548,6 +4684,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4637,6 +4774,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4726,6 +4864,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4819,6 +4958,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -4921,6 +5061,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5027,6 +5168,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5132,6 +5274,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5237,6 +5380,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5325,6 +5469,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5413,6 +5558,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5504,6 +5650,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5595,6 +5742,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5698,6 +5846,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5798,6 +5947,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5902,6 +6052,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -5990,6 +6141,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6146,6 +6298,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6231,6 +6384,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6315,6 +6469,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6409,6 +6564,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6497,6 +6653,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6590,6 +6747,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6686,6 +6844,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6782,6 +6941,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -6938,6 +7098,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",
@@ -7028,6 +7189,7 @@
       "resources": {
         "sample": {
           "name": "Sample",
+          "category": "core",
           "registry": "github-release",
           "source": {
             "owner": "example",

@@ -218,6 +218,11 @@ export type ResourceChecksum = `${ChecksumAlgorithm}:${string}`;
 /**  A resource in the compiled manifest. */
 export type ResourceDefinition = {
   name: string;
+  /**
+   *  Namespace consumers filter resources by, such as `core` or `geodata`.
+   *  The ID uses the tag ID syntax and is a translation key for display.
+   */
+  category: string;
   registry: string;
   source?: { [key in string]: string };
   /**  All tags available to this resource, useful for filters. */
@@ -270,6 +275,11 @@ export type ResourceTagDefinition = {
 /**  A resource as authored in the template. */
 export type ResourceTemplate = {
   name: string;
+  /**
+   *  Namespace consumers filter resources by, such as `core` or `geodata`.
+   *  The ID uses the tag ID syntax and is a translation key for display.
+   */
+  category: string;
   registry: string;
   /**  Resource-wide variables, normally owner/repository identity. */
   source?: { [key in string]: string };

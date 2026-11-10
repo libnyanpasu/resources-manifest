@@ -721,6 +721,9 @@ pub struct MirrorDefinition {
 #[serde(deny_unknown_fields)]
 pub struct ResourceTemplate {
     pub name: String,
+    /// Namespace consumers filter resources by, such as `core` or `geodata`.
+    /// The ID uses the tag ID syntax and is a translation key for display.
+    pub category: String,
     pub registry: String,
     /// Resource-wide variables, normally owner/repository identity.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -742,6 +745,9 @@ pub struct ResourceTemplate {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, Type)]
 pub struct ResourceDefinition {
     pub name: String,
+    /// Namespace consumers filter resources by, such as `core` or `geodata`.
+    /// The ID uses the tag ID syntax and is a translation key for display.
+    pub category: String,
     pub registry: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(optional)]
@@ -882,6 +888,7 @@ mod tests {
             "resources": {
                 "mihomo": {
                     "name": "Mihomo",
+                    "category": "core",
                     "registry": "github-release",
                     "source": { "owner": "MetaCubeX", "repo": "mihomo" },
                     "tags": [
@@ -1034,6 +1041,7 @@ mod tests {
             "resources": {
                 "example": {
                     "name": "Example",
+                    "category": "core",
                     "registry": "example",
                     "tags": { "stable": { "name": "Stable" } },
                     "releases": {
@@ -1490,6 +1498,7 @@ mod tests {
             "resources": {
                 "example": {
                     "name": "Example",
+                    "category": "core",
                     "registry": "example",
                     "tags": {},
                     "releases": { "alpha": { "type": "tag", "tag": "alpha" } },
@@ -1706,7 +1715,7 @@ mod tests {
             "manifest_version": "2.0",
             "registries": {},
             "resources": {"mihomo": {
-                "name": "Mihomo", "registry": "github-release", "tags": {},
+                "name": "Mihomo", "category": "core", "registry": "github-release", "tags": {},
                 "releases": {"alpha": {"type": "tag", "tag": "Prerelease-Alpha"}},
                 "variants": [{"name": "Alpha", "tags": [], "artifacts": {"windows-x86_64": template_artifact(&artifact)}}]
             }}
@@ -1801,7 +1810,7 @@ mod tests {
             "manifest_version": "2.0",
             "registries": {},
             "resources": {"mihomo": {
-                "name": "Mihomo", "registry": "github-release", "tags": {},
+                "name": "Mihomo", "category": "core", "registry": "github-release", "tags": {},
                 "releases": {"alpha": {"type": "tag", "tag": "Prerelease-Alpha"}},
                 "variants": [{"name": "Alpha", "tags": [], "artifacts": {"windows-x86_64": template_artifact(&artifact)}}]
             }}
@@ -1891,7 +1900,7 @@ mod tests {
             "manifest_version": "2.7",
             "registries": {},
             "resources": {"sample": {
-                "name": "Sample", "registry": "example", "tags": {},
+                "name": "Sample", "category": "core", "registry": "example", "tags": {},
                 "releases": {"alpha": {"type": "tag", "tag": "Prerelease-Alpha"}},
                 "default_variants": {"windows-x86_64": "stable"},
                 "variants": [{"name": "Stable", "tags": [], "artifacts": {"windows-x86_64": template_artifact(&artifact)}}]

@@ -19,6 +19,7 @@ function authoredTemplate() {
     resources: {
       mihomo: {
         name: "Mihomo",
+        category: "core",
         registry: "github-release",
         source: { owner: "MetaCubeX", repo: "mihomo" },
         tags: { "channel:stable": { name: "Stable" } },

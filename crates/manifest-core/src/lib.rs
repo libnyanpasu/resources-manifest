@@ -39,6 +39,7 @@ pub struct RuntimeErrorShape<Fields> {
 #[non_exhaustive]
 #[strum(serialize_all = "snake_case")]
 pub enum ValidateIdsKind {
+    Category,
     Tag,
     Variant,
 }

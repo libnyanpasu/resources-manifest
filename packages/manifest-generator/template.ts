@@ -128,6 +128,7 @@ function resource(options: {
 
   return {
     name: options.name,
+    category: "core",
     registry: "github-release",
     source: { owner: options.owner, repo: options.repo },
     tags: { ...CHANNEL_TAGS, ...options.tags },

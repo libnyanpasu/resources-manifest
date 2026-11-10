@@ -88,6 +88,10 @@
         "name": {
           "type": "string"
         },
+        "category": {
+          "description": "Namespace consumers filter resources by, such as `core` or `geodata`.\nThe ID uses the tag ID syntax and is a translation key for display.",
+          "type": "string"
+        },
         "registry": {
           "type": "string"
         },
@@ -135,7 +139,14 @@
           }
         }
       },
-      "required": ["name", "registry", "tags", "default_variants", "variants"]
+      "required": [
+        "name",
+        "category",
+        "registry",
+        "tags",
+        "default_variants",
+        "variants"
+      ]
     },
     "ResourceTag": {
       "description": "A tag with its identifier, as embedded in compiled variants.",

@@ -396,6 +396,7 @@ fn expand(
             resource_id.clone(),
             ResourceDefinition {
                 name: resource.name.clone(),
+                category: resource.category.clone(),
                 registry: resource.registry.clone(),
                 source: resource.source.clone(),
                 tags: catalog,

@@ -305,7 +305,7 @@ A2–A5 细化：version 的 `not_found`、`invalid_version` 字段为 `{}`；GN
 
 | 不变量             | 完整 code                    | fields                          | path                                                                                         |
 | ------------------ | ---------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| ID 合法且唯一      | `validate.ids`               | `{ kind, id, reason }`          | `R.tags[i].id`、`V.id`、`V.tags[i].id`                                                       |
+| ID 合法且唯一      | `validate.ids`               | `{ kind, id, reason }`          | `R.category`、`R.tags[i].id`、`V.id`、`V.tags[i].id`                                         |
 | tag key 规范拼接   | `validate.tag_key`           | `{ expected, actual }`          | `V.tag_key`                                                                                  |
 | 展开 tag 一致      | `validate.expanded_tag`      | `{ id, reason }`                | `V.tags[i]`                                                                                  |
 | group 互斥         | `validate.tag_group`         | `{ group, tags }`               | `V.tags`                                                                                     |
@@ -317,7 +317,7 @@ A2–A5 细化：version 的 `not_found`、`invalid_version` 字段为 `{}`；GN
 | 组合版本的 part    | `validate.version_parts`     | `{ reason, part }`              | `A.version.latest.parts`、`A.version.latest.parts.<name>`、`A.version.latest.format`         |
 | 模板依赖完整       | `validate.template_variable` | `{ variable }`                  | 实际包含缺失变量引用的 artifact、source、variables 或 url_template 字段                      |
 
-`ids.kind` 为 `tag` / `variant`，`reason` 为 `invalid` / `duplicate`；
+`ids.kind` 为 `category` / `tag` / `variant`（category 只报 `invalid`），`reason` 为 `invalid` / `duplicate`；
 `expanded_tag.reason` 为 `unknown` / `mismatch`（对比 id、name、group、description，
 缺省与空字符串不同）。`tag_group.tags` 为按码点排序的不同 ID；`first_variant`
 为第一个相同集合的零起始下标。`tag_combination.tag_key` 是去重后集合按码点排序、
@@ -457,7 +457,7 @@ remote 缺版本与 static 不在历史中分别使用上表两个 resolve 码�
 - `validate_manifest(raw: ResourceManifest) -> Result<ValidatedManifest, ValidationErrors>`，一次收集所有违规，不在第一条就停。
 - `ValidatedManifest` 字段私有，只能经这个函数构造，提供只读访问。
 - 不变量（适用于编译产物）：
-  - tag 与 variant 的 ID 合法且唯一；
+  - category、tag 与 variant 的 ID 合法，tag 与 variant 的 ID 唯一；
   - `tag_key` 等于对排序后 tag 的规范拼接；
   - 展开后的 tag 与 resource 级 tag 目录一致；
   - 同一非空 group 内的 tag 互斥；

@@ -147,6 +147,7 @@ async function fixture(t: TestContext, remote = false) {
     resources: {
       sample: {
         name: "Sample",
+        category: "core",
         registry: "main",
         tags: [],
         default_variants: { "linux-amd64": "stable" },

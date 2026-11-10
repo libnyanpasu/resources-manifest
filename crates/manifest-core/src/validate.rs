@@ -33,6 +33,13 @@ pub(super) fn collect(manifest: &ResourceManifest) -> Vec<ValidationError> {
     }
     for (resource_id, resource) in &manifest.resources {
         let path = format!("resources.{resource_id}");
+        check_id(
+            &resource.category,
+            ValidateIdsKind::Category,
+            &format!("{path}.category"),
+            &mut BTreeSet::new(),
+            &mut errors,
+        );
         check_registry(
             manifest,
             &resource.registry,

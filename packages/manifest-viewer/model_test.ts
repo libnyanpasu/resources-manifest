@@ -38,6 +38,7 @@ function manifest(): ResourceManifest {
     resources: {
       core: {
         name: "Core",
+        category: "core",
         registry: "release",
         tags: [
           { id: "channel:stable", name: "Stable", group: "channel" },

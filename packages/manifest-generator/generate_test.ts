@@ -162,6 +162,7 @@ function template(base: string, limit = 2): ResourceManifestTemplate {
     resources: {
       sample: {
         name: "Sample",
+        category: "core",
         registry: "release",
         source: { owner: "o", repo: "r" },
         tags: {
@@ -791,6 +792,7 @@ test("summary cells keep table syntax for any manifest string", () => {
     resources: {
       [hostile]: {
         name: hostile,
+        category: "core",
         registry: hostile,
         source: { [hostile]: hostile },
         tags: [],

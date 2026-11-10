@@ -23,6 +23,7 @@ const template = {
   resources: {
     example: {
       name: "Example",
+      category: "core",
       registry: "example",
       tags: { stable: { name: "Stable" } },
       releases: {
