@@ -5,13 +5,25 @@ verification policy call the wasm core through `@manifest/runtime`. Run
 `pnpm run build:wasm` first.
 
 ```sh
-pnpm --filter @manifest/downloader run start --manifest resources.json --resource sample --platform linux-amd64 --out ./downloads
+pnpm --filter @manifest/downloader run start --manifest resources.json --public-key <key> --resource sample --platform linux-amd64 --out ./downloads
 ```
 
 The package command is `manifest-download`. `--manifest` accepts a local path or
 HTTP(S) URL. Optional arguments are `--variant <id>` or `--tags <a,b>` (mutually
 exclusive), `--mirror <id>`, `--allow-parsed`, `--allow-snapshot`, and
 `--max-artifact-bytes <bytes>`.
+
+## Manifest signature
+
+The manifest's signature is verified over its raw bytes before they are
+decoded (design §9.1). Each `--public-key <key>` is a trusted minisign public
+key, its base64 line as `minisign -P` takes it; repeat it to trust several keys
+during a rotation. The signature is read from `--signature <path|url>`, by
+default the manifest's path or URL with `.minisig` appended. A missing or
+unverifiable signature fails with its `signature.*` or `http.*` code before any
+other request. Either at least one `--public-key` or an explicit
+`--allow-unsigned` is required; `--allow-unsigned` skips verification and prints
+`WARN`. Giving both, or neither, is `cli.invalid_args`.
 
 ## Verification policy
 

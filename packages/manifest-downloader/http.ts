@@ -17,7 +17,11 @@ export const HEADER_VALUE_LIMIT = 8 * 1024;
 export const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_REDIRECTS = 5;
 type HttpLocator =
-  "http.manifest" | "http.version" | "http.checksum" | "http.artifact";
+  | "http.manifest"
+  | "http.signature"
+  | "http.version"
+  | "http.checksum"
+  | "http.artifact";
 
 function redactUrl(url: string): string {
   try {
@@ -157,16 +161,29 @@ export async function readResponse(
         headers.push([name, value]);
       }
     }
-    const chunks: Uint8Array[] = [];
-    let bytes = 0;
-    for await (const chunk of response.body ?? []) {
-      bytes += chunk.byteLength;
-      if (bytes > BODY_LIMIT)
-        throw sizeError("response.body", BODY_LIMIT, bytes);
-      chunks.push(chunk);
-    }
-    return { body: Buffer.concat(chunks, bytes).toString("utf8"), headers };
+    return { body: (await readBody(response)).toString("utf8"), headers };
   });
+}
+
+/** Reads a body of at most the parser body limit. */
+async function readBody(response: Response): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  for await (const chunk of response.body ?? []) {
+    bytes += chunk.byteLength;
+    if (bytes > BODY_LIMIT) throw sizeError("response.body", BODY_LIMIT, bytes);
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, bytes);
+}
+
+/** Reads a response body as raw bytes, as a signature covers them. */
+export async function readBytes(
+  url: string,
+  path: "http.manifest" | "http.signature",
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<Buffer> {
+  return request(url, timeoutMs, path, readBody);
 }
 
 export async function downloadArtifact(

@@ -7,8 +7,9 @@ Native Rust hosts use `manifest-core`; Node hosts call the same semantics throug
 `@manifest/runtime` and WebAssembly.
 
 `@manifest/generator` captures upstream releases into a snapshot and compiles the
-manifest for the cores clash-nyanpasu ships through the same core. Signing and the
-retirement of the upstream scripts are recorded in the design documents.
+manifest described by its config through the same core, signing it with minisign
+when configured; `@manifest/downloader` verifies that signature before decoding.
+The retirement of the upstream scripts is recorded in the design documents.
 
 ## Workspace layout
 
