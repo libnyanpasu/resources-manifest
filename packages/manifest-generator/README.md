@@ -27,11 +27,21 @@ stripping, so `pnpm run typecheck` checks it (design §9.10):
 - `out`: the output directory, relative to the config file;
 - `github.api`: the REST API base URL, `https://api.github.com` by default;
 - `github.tokenEnv`: the environment variable holding the token,
-  `GITHUB_TOKEN` by default.
+  `GITHUB_TOKEN` by default;
+- `signing`: signs `resources.json` (design §9.1) with `algorithm`
+  (`"minisign"`), the `publicKey` hosts trust, and the environment variables
+  `secretKeyEnv`, holding the contents of the `.key` file, and
+  `passphraseEnv`, for an encrypted key.
 
 Secrets never appear in the config; it names the environment variables that
 hold them. A field of the wrong type fails with `config.invalid` before any
-request is made, naming the field.
+request is made, naming the field, and an empty secret variable fails with
+`config.missing_env`.
+
+The default config does not sign yet. To sign, generate a key pair with the
+minisign tool (`minisign -G -p manifest.pub -s manifest.key`), put the public
+key into `signing.publicKey` and build it into the hosts, and keep the secret
+key and its passphrase in CI secrets.
 
 ## What it produces
 
@@ -63,18 +73,23 @@ A run:
 
 `resources.json` is the compiled manifest and `snapshot.json` the captured
 releases it was compiled from; compiling the template with that snapshot and
-the manifest's `updated_at` reproduces the manifest byte for byte.
+the manifest's `updated_at` reproduces the manifest byte for byte. When
+signing, `resources.json.minisig` is the detached signature over the bytes of
+`resources.json`; hosts verify it before decoding the manifest.
 [`summary.md`](summary.ts) is a review aid rendered from the manifest alone: one
 table per resource, with a row per variant and platform giving the artifact,
 version, version source, checksum source and checksum kind. Consumers do not
 read it.
 
 No file is written when the new manifest equals the existing `resources.json`
-apart from `updated_at`, the existing `snapshot.json` still reproduces it, and
-the existing `summary.md` matches it. Each file is replaced through a temporary
-file and a rename: the snapshot, then the manifest, then the summary. A missing
-or malformed existing file, a snapshot that no longer reproduces the manifest,
-or a stale summary makes the next run rewrite all three.
+apart from `updated_at`, the existing `snapshot.json` still reproduces it, the
+existing `summary.md` matches it, and the existing signature verifies the
+existing manifest with the public key, or, without signing, there is none.
+Each file is replaced through a temporary file and a rename: the snapshot, then
+the manifest, then its signature, then the summary; without signing, an old
+signature is deleted. A missing or malformed existing file, a snapshot that no
+longer reproduces the manifest, a stale summary or a signature that does not
+verify makes the next run rewrite them all.
 
 The generator does not write the v1 `version.json`; clash-nyanpasu's upstream
 scripts keep producing it until they are retired.
@@ -82,6 +97,10 @@ scripts keep producing it until they are retired.
 ## Failures
 
 The run fails and writes nothing when:
+
+- the signing key cannot be read, for example with a wrong passphrase, or does
+  not pair with `signing.publicKey`; this is checked before any request, and
+  every new signature is verified with the public key before it is written;
 
 - the artifacts of one tag source report different versions, or the tag
   release changes between the two reads, which means upstream is publishing;

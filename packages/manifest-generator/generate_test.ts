@@ -24,9 +24,10 @@ import {
   planVersion,
   selectVariant,
   validateManifest,
+  verifySign,
 } from "@manifest/runtime";
 import { getJson } from "./http.ts";
-import { generate, run } from "./main.ts";
+import { generate, run, type ManifestSigning } from "./main.ts";
 import { summarize } from "./summary.ts";
 import config from "./manifest.config.ts";
 
@@ -548,6 +549,158 @@ test("invalid configs and arguments fail with their code and path", async (t) =>
   await fails(["-c", noOut], "cli.invalid_args", "arg.argv");
   await fails(["-c", noOut, "--bogus"], "cli.invalid_args", "arg.argv");
   await fails(["-c"], "cli.invalid_args", "arg.argv");
+});
+
+/** Conformance key A, encrypted, and B, unencrypted (conformance/README.md). */
+const keys = fileURLToPath(
+  new URL("../../conformance/fixtures/signature/", import.meta.url),
+);
+const PASSPHRASE = "correct horse battery staple";
+async function signingKey(
+  secret: "a" | "b",
+  trusted: "a" | "b" = secret,
+): Promise<ManifestSigning> {
+  return {
+    algorithm: "minisign",
+    publicKey: await readFile(join(keys, `${trusted}.pub`), "utf8"),
+    secretKey: await readFile(join(keys, `${secret}.key`), "utf8"),
+    passphrase: secret === "a" ? PASSPHRASE : null,
+  };
+}
+
+async function signatureVerifies(out: string): Promise<void> {
+  verifySign(
+    "minisign",
+    [await readFile(join(keys, "a.pub"), "utf8")],
+    await readFile(join(out, "resources.json")),
+    await readFile(join(out, "resources.json.minisig"), "utf8"),
+  );
+}
+
+test("a signed run writes a signature that verifies with the public key", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const options = {
+    out,
+    template: template(server.base),
+    api: `${server.base}/api`,
+    now: NOW,
+    signing: await signingKey("a"),
+  };
+
+  assert.equal(await generate(options), true);
+  await signatureVerifies(out);
+  assert.equal(await generate(options), false);
+});
+
+test("a secret key not paired with the public key fails before any request", async (t) => {
+  const server = await upstream(t);
+  const out = await output(t);
+
+  await assert.rejects(
+    generate({
+      out,
+      template: template(server.base),
+      api: `${server.base}/api`,
+      now: NOW,
+      signing: await signingKey("b", "a"),
+    }),
+    (error: unknown) =>
+      error instanceof ManifestRuntimeError &&
+      error.code === "signature.untrusted_key",
+  );
+  assert.deepEqual(server.requests, []);
+  assert.deepEqual(await readdir(out), []);
+});
+
+test("missing or stale signatures are rewritten; unsigned runs remove them", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const unsigned = {
+    out,
+    template: template(server.base),
+    api: `${server.base}/api`,
+    now: NOW,
+  };
+  const signed = { ...unsigned, signing: await signingKey("a") };
+  const signature = join(out, "resources.json.minisig");
+
+  await generate(signed);
+  await rm(signature);
+  assert.equal(await generate(signed), true);
+  await signatureVerifies(out);
+
+  // A signature by another key does not verify with the public key.
+  const other = await readFile(join(keys, "message.json.b.minisig"), "utf8");
+  await writeFile(signature, other);
+  assert.equal(await generate(signed), true);
+  await signatureVerifies(out);
+
+  assert.equal(await generate(unsigned), true);
+  assert.ok(!(await readdir(out)).includes("resources.json.minisig"));
+  assert.equal(await generate(unsigned), false);
+});
+
+test("the command line signs with secrets from the named variables", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const directory = await output(t);
+  const publicKey = await readFile(join(keys, "a.pub"), "utf8");
+  const config = (signing: object) =>
+    JSON.stringify({
+      template: template(server.base),
+      out: "manifest",
+      github: { api: `${server.base}/api` },
+      signing,
+    });
+  const signing = {
+    algorithm: "minisign",
+    publicKey,
+    secretKeyEnv: "MANIFEST_KEY",
+    passphraseEnv: "MANIFEST_PASSPHRASE",
+  };
+  const file = await writeConfig(directory, "signed.ts", config(signing));
+  const env = {
+    MANIFEST_KEY: await readFile(join(keys, "a.key"), "utf8"),
+    MANIFEST_PASSPHRASE: PASSPHRASE,
+  };
+
+  assert.equal(await run(["-c", file], env, () => {}), true);
+  await signatureVerifies(join(directory, "manifest"));
+
+  const fails = async (
+    argv: string[],
+    environment: Record<string, string>,
+    code: string,
+    path: string,
+  ) =>
+    assert.rejects(
+      run(argv, environment, () => {}),
+      (error: unknown) =>
+        error instanceof ManifestRuntimeError &&
+        error.code === code &&
+        error.path === path,
+    );
+  await fails(
+    ["-c", file],
+    { MANIFEST_KEY: env.MANIFEST_KEY },
+    "config.missing_env",
+    "env.MANIFEST_PASSPHRASE",
+  );
+  await fails(["-c", file], {}, "config.missing_env", "env.MANIFEST_KEY");
+  const invalid = await writeConfig(
+    directory,
+    "invalid-signing.ts",
+    config({ ...signing, publicKey: 1 }),
+  );
+  await fails(
+    ["-c", invalid],
+    env,
+    "config.invalid",
+    "config.signing.publicKey",
+  );
 });
 
 test("unchanged runs keep every file; incomplete output is rewritten", async (t) => {
