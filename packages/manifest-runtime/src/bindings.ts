@@ -130,3 +130,5 @@ export const parseChecksum = bind(wasm.parseChecksum);
 export const finishChecksum = bind(wasm.finishChecksum);
 export const checkPolicy = bind(wasm.checkPolicy);
 export const compareDigest = bind(wasm.compareDigest);
+export const sign = bind(wasm.sign);
+export const verifySign = bind(wasm.verifySign);

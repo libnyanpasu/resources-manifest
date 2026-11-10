@@ -11,7 +11,7 @@ there is no separate scripts workspace package.
 | `pnpm run dev:viewer`        | Builds wasm, then serves the manifest viewer with hot reload at `http://localhost:4321/resources-manifest/`.               |
 | `pnpm run generate:schema`   | Runs the Rust schema generator and formats metadata types, version constants, schemas, and runtime types.                  |
 | `pnpm run check:generated`   | Regenerates outputs and rejects tracked changes or untracked files in the generated targets.                               |
-| `pnpm run check:conformance` | Builds wasm, runs the four Rust corpus runners and the Node runner, and checks executed case-name parity.                  |
+| `pnpm run check:conformance` | Builds wasm, runs the five Rust corpus runners and the Node runner, and checks executed case-name parity.                  |
 | `pnpm run check`             | Runs formatting, lint, and TypeScript checks.                                                                              |
 | `pnpm run fmt`               | Formats the repository with Prettier, respecting `.prettierignore`.                                                        |
 | `pnpm run fmt:check`         | Checks formatting with Prettier.                                                                                           |

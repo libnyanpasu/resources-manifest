@@ -72,6 +72,11 @@ try {
     rustList,
   );
   run(
+    "cargo",
+    ["test", "-p", "manifest-signature", "--test", "conformance"],
+    rustList,
+  );
+  run(
     process.execPath,
     ["--test", "packages/manifest-runtime/conformance_test.ts"],
     nodeList,

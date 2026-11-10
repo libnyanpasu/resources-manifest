@@ -568,6 +568,26 @@ deno run --no-config --no-lock \
 pnpm exec prettier --write conformance/resolve/reference-golden.json
 ```
 
+### Signatures (D5)
+
+`signature/verify.json` verifies fixed signatures and `signature/sign.json` signs
+with fixed keys. Inputs name the algorithm and give each text as inline
+`<field>` or as `<field>_file`, a path under `conformance/`; keys in `trusted` and
+`verify_with` are `{ file }` or `{ text }`. Success is `{ ok: true }`.
+Signatures are randomized, so a sign case passes when its signature parses back
+and verifies with `verify_with`; it never compares signature text. A public key
+that cannot be parsed is located as `arg.trusted[<i>]`.
+
+[`fixtures/signature/`](fixtures/signature/) holds the signed message, three
+minisign keys and their signatures, made outside this repository's wrapper.
+Keys A and B come from the `minisign` 0.10.0 crate: A (`DA7D18C236C7B559`) is
+encrypted with the passphrase `correct horse battery staple`, B
+(`0549996BF0E723C0`) is not. Key C (`4AA9733B5504166B`) and its signature come
+from the minisign 0.12 tool (`minisign -G -W`, `minisign -S`); the tool leaves
+the checksum of an unencrypted key zeroed, which the crate's own parser rejects.
+`message.json.a.tampered-comment.minisig` changes one digit of the trusted
+comment. The files are compared byte for byte, so Prettier ignores them.
+
 ## Sources and reference checks
 
 - Normative [design](../docs/spec/2026-11-06-manifest-core-parsers/design.md)

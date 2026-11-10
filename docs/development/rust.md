@@ -97,7 +97,7 @@ Dependency arrows below mean "depends on":
 ```text
 manifest-metadata -> manifest-parser
 manifest-core -> manifest-metadata + manifest-parser
-manifest-wasm -> manifest-core + manifest-metadata + manifest-parser
+manifest-wasm -> manifest-core + manifest-metadata + manifest-parser + manifest-signature
 manifest-schema-generator -> manifest-metadata + manifest-core + manifest-wasm
 ```
 
@@ -109,9 +109,13 @@ types; nothing depends on the generator.
 It must not depend on metadata or core. Metadata owns manifest/template DTOs,
 `ManifestVersion`, and `FiniteF64`; it must not depend on core. Core owns pure
 semantic validation, `ValidatedManifest`, templates, variant selection, version
-and download plans, `ChecksumKind`, and `VerifyPolicy`.
+and download plans, `ChecksumKind`, and `VerifyPolicy`. `manifest-signature`
+owns signing and verification of published manifest bytes and
+`SignatureAlgorithm`; it is a leaf that depends on no workspace crate, and core
+does not depend on it.
 
-Neither parser nor core may introduce filesystem, HTTP, or async dependencies.
+Neither parser, core, nor signature may introduce filesystem, HTTP, or async
+dependencies.
 Wasm is a thin adaptation layer; the schema generator owns output generation.
 Dependency versions belong in root `[workspace.dependencies]` and are consumed
 with `workspace = true`. Check dependency changes with `cargo tree`.

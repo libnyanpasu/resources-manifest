@@ -330,6 +330,9 @@ export type RuntimeErrorShape<Fields> = {
   fields: Fields;
 };
 
+/**  A signature scheme. Each key and signature remembers its algorithm. */
+export type SignatureAlgorithm = "minisign";
+
 /**
  *  A template variable value: `authored` values expand recursively, `literal`
  *  values are inserted verbatim.

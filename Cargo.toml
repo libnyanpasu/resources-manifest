@@ -10,10 +10,13 @@ license = "GPL-3.0-only"
 manifest-core = { path = "crates/manifest-core" }
 manifest-metadata = { path = "crates/manifest-metadata" }
 manifest-parser = { path = "crates/manifest-parser" }
+manifest-signature = { path = "crates/manifest-signature" }
 manifest-wasm = { path = "crates/manifest-wasm" }
 
 base64 = "0.22"
+ct-codecs = "1.1"
 indexmap = { version = "2", features = ["serde"] }
+minisign = "0.10.0"
 percent-encoding = "2.3"
 regex = "1"
 tl = "0.7.8"
