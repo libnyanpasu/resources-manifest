@@ -707,6 +707,11 @@ produce byte-identical output.
   prerelease). Each artifact binds to one: a `static` artifact to a history
   source, a `remote` artifact to a tag source. Templates carry no history,
   fallback or checksum, and reject unknown fields.
+- **Platform-independent artifacts.** Besides platform keys, a template
+  variant's `artifacts` accepts `any`: every supported platform without its
+  own entry. Compilation expands it, rendering each platform as usual, so the
+  compiled manifest only has platform keys and hosts select, plan and verify
+  as before. Template error paths keep the authored key (`artifacts.any`).
 - **Snapshot.** The generator records what it captured from the repository
   named by the resource's `source.owner` and `source.repo`: each release's ID,
   tag, API URL, publication time and assets (ID, name, digest, update time),

@@ -205,15 +205,21 @@ async function observe(
     const versions = new Map<string, string>();
     observed.set(resourceId, versions);
     for (const [index, variant] of resource.variants.entries()) {
-      const variantId = provisional.resources[resourceId]!.variants[index]!.id;
-      for (const [platform, artifact] of Object.entries(variant.artifacts)) {
+      const compiled = provisional.resources[resourceId]!.variants[index]!;
+      // Compilation expands `any` to the platforms without their own entry.
+      const artifacts = Object.entries(variant.artifacts).flatMap(
+        ([key, artifact]) =>
+          key === "any"
+            ? (Object.keys(compiled.artifacts) as SupportedPlatform[])
+                .filter((platform) => !(platform in variant.artifacts))
+                .map((platform) => [platform, artifact] as const)
+            : [[key as SupportedPlatform, artifact] as const],
+      );
+      for (const [platform, artifact] of artifacts) {
         if (artifact.version.type !== "remote") continue;
-        using selected = selectVariant(
-          manifest,
-          resourceId,
-          platform as SupportedPlatform,
-          { id: variantId },
-        );
+        using selected = selectVariant(manifest, resourceId, platform, {
+          id: compiled.id,
+        });
         using plan = planVersion(selected);
         const responses: RemoteResponseInput[] = [];
         for (const part of plan.value.remote!.parts) {

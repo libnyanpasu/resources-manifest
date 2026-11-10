@@ -235,8 +235,12 @@
           }
         },
         "artifacts": {
+          "description": "Platform artifacts; an `any` entry covers every supported platform\nwithout its own entry.",
           "type": "object",
           "properties": {
+            "any": {
+              "$ref": "#/$defs/TemplateArtifact"
+            },
             "darwin-arm64": {
               "$ref": "#/$defs/TemplateArtifact"
             },
@@ -261,6 +265,23 @@
       },
       "additionalProperties": false,
       "required": ["name", "tags", "artifacts"]
+    },
+    "AnyPlatform": {
+      "description": "The `any` key of a template artifact map.",
+      "type": "string",
+      "enum": ["any"]
+    },
+    "SupportedPlatform": {
+      "description": "Platforms an artifact may target, serialized in `{os}-{arch}` form.",
+      "type": "string",
+      "enum": [
+        "windows-x86_64",
+        "windows-arm64",
+        "linux-aarch64",
+        "linux-amd64",
+        "darwin-arm64",
+        "darwin-x64"
+      ]
     },
     "TemplateArtifact": {
       "description": "A platform artifact as authored in the template.",

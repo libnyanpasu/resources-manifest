@@ -218,6 +218,73 @@ impl SupportedPlatform {
     }
 }
 
+/// The `any` key of a template artifact map.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    JsonSchema,
+    Type,
+    strum::EnumString,
+    strum::IntoStaticStr,
+)]
+#[strum(serialize_all = "lowercase")]
+pub enum AnyPlatform {
+    #[serde(rename = "any")]
+    Any,
+}
+
+/// A key of a template artifact map: one platform, or `any` for every
+/// supported platform without its own entry. Compilation expands `any`, so
+/// compiled manifests only have platform keys.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    JsonSchema,
+    Type,
+    strum::IntoStaticStr,
+)]
+#[serde(untagged)]
+pub enum TemplatePlatform {
+    #[strum(transparent)]
+    Any(AnyPlatform),
+    #[strum(transparent)]
+    Platform(SupportedPlatform),
+}
+
+// Hand-written so an unknown key reports the platform error naming it, which
+// an untagged derive would replace with a generic mismatch.
+impl<'de> Deserialize<'de> for TemplatePlatform {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let key = String::deserialize(deserializer)?;
+        if let Ok(any) = key.parse::<AnyPlatform>() {
+            return Ok(Self::Any(any));
+        }
+        SupportedPlatform::deserialize(key.into_deserializer()).map(Self::Platform)
+    }
+}
+
+impl TemplatePlatform {
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        self.into()
+    }
+}
+
 /// URL template variables, for example owner/repository identity or a release
 /// tag that differs from the version.
 pub type SourceVariables = BTreeMap<String, String>;
@@ -427,8 +494,8 @@ where
 
 fn deserialize_template_artifacts<'de, D: Deserializer<'de>>(
     deserializer: D,
-) -> Result<BTreeMap<SupportedPlatform, TemplateArtifact>, D::Error> {
-    let artifacts = BTreeMap::<SupportedPlatform, TemplateArtifact>::deserialize(deserializer)?;
+) -> Result<BTreeMap<TemplatePlatform, TemplateArtifact>, D::Error> {
+    let artifacts = BTreeMap::<TemplatePlatform, TemplateArtifact>::deserialize(deserializer)?;
     for artifact in artifacts.values() {
         if let TemplateArtifactVersion::Remote {
             latest, checksum, ..
@@ -593,9 +660,11 @@ pub struct ResourceVariantTemplate {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(optional)]
     pub source: Option<SourceVariables>,
+    /// Platform artifacts; an `any` entry covers every supported platform
+    /// without its own entry.
     #[serde(deserialize_with = "deserialize_template_artifacts")]
-    #[specta(type = BTreeMap<SupportedPlatform, TemplateArtifact>)]
-    pub artifacts: BTreeMap<SupportedPlatform, TemplateArtifact>,
+    #[specta(type = BTreeMap<TemplatePlatform, TemplateArtifact>)]
+    pub artifacts: BTreeMap<TemplatePlatform, TemplateArtifact>,
 }
 
 /// A variant in the compiled manifest, with expanded tags.

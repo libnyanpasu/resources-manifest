@@ -417,6 +417,52 @@ test("a tag release changing while its version is observed fails without writing
   assert.deepEqual(await readdir(out), []);
 });
 
+test("an alpha artifact for any platform is observed on every platform", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const authored = template(server.base);
+  const alpha = authored.resources.sample!.variants[1]!;
+  alpha.artifacts = {
+    any: {
+      artifact: "pkg-{version}-linux.gz",
+      version: {
+        type: "remote",
+        releases: "alpha",
+        latest: {
+          resource: {
+            registry: "release",
+            artifact: "version-linux-amd64.txt",
+          },
+          parser: { type: "text" },
+        },
+      },
+    },
+  };
+
+  await generate({
+    out,
+    template: authored,
+    api: `${server.base}/api`,
+    now: NOW,
+  });
+  const { manifest } = await written(out);
+
+  const artifacts = manifest.resources.sample!.variants[1]!.artifacts;
+  assert.equal(Object.keys(artifacts).length, 6);
+  for (const artifact of Object.values(artifacts)) {
+    assert.equal(artifact.artifact, "pkg-{version}-linux.gz");
+    assert.deepEqual(
+      artifact.version.type === "remote" && artifact.version.fallback,
+      {
+        version: "alpha-1",
+        checksum: digest("a1"),
+        published_at: "2026-11-09T01:00:00Z",
+      },
+    );
+  }
+});
+
 test("unchanged runs keep every file; incomplete output is rewritten", async (t) => {
   const server = await upstream(t);
   seed(server.releases);
