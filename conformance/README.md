@@ -298,10 +298,10 @@ snapshot, both with string version `"2.0"`. Runners consume the case input direc
 without implicit migration; a separate regression also loads the snapshot itself.
 
 B1 `crates/manifest-core/tests/conformance.rs` recursively executes every validate
-and compat JSON file. `validate/invariants.json` adds 61 cases to the existing
-snapshot case: 62 total, 21 positive and 41 negative, covering design §7.1's ten
-invariant groups and G6. Names below omit `validate.`; full codes/fields are in
-[design §5.6](../docs/spec/2026-11-06-manifest-core-parsers/design.md).
+and compat JSON file. `validate/invariants.json` adds 72 cases to the existing
+snapshot case: 73 total, 22 positive and 51 negative, covering the eleven
+invariant groups of design §5.6 and G6. Names below omit `validate.`; full
+codes/fields are in [design §5.6](../docs/spec/2026-11-06-manifest-core-parsers/design.md).
 
 | Invariant/code suffix | Positive cases                                                              | Negative examples                                                                                                                                                                                    |
 | --------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -314,6 +314,7 @@ invariant groups and G6. Names below omit `validate.`; full codes/fields are in
 | `reference`           | `reference.existing`                                                        | `reference.resource_registry_missing`, `reference.remote_registries_missing`, `reference.mirror_registry_missing`                                                                                    |
 | `static_history`      | `static_history.latest_not_first`                                           | `static_history.latest_missing`, `static_history.duplicate`                                                                                                                                          |
 | `parser_compile`      | `parser_compile.known`, `parser_compile.unsupported_accepted`               | `parser_compile.pattern` / `group` / `pattern_limit` / `header_name`                                                                                                                                 |
+| `version_parts`       | `version_parts.composite`                                                   | `version_parts.count_empty` / `count_many` / `name_builtin` / `name_charset` / `unreferenced` / `format_unknown_variable` / `part_parser_compile` / `part_registry`                                  |
 | `template_variable`   | `template_variable.complete`, `template_variable.release_and_remote_scopes` | `template_variable.artifact_missing` / `registry_missing` / `nested_missing` / `release_missing` / `remote_source_missing` / `remote_artifact_missing` / `remote_artifact_absent` / `mirror_missing` |
 
 `all_violations.collected` triggers seven violations across invariants, checking
