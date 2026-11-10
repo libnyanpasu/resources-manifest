@@ -27,12 +27,13 @@ requests; `raw.githubusercontent.com` does. Malformed JSON and every
 ## Views
 
 - **Artifacts:** one row per resource, variant and platform with the artifact,
-  version and checksum kind, as in the generator's `summary.md`. Rows can be
-  searched (every word must match) and filtered by resource, platform, tag and
-  kind. Expanding a row shows its locator, the static history or the remote
-  version requests with parsers and format, the fallback, the download URL and
-  checksum source for every version through the canonical URL and each mirror,
-  and the artifact JSON.
+  version and checksum kind, as in the generator's `summary.md`, plus the
+  resource's category. Rows can be searched (every word must match) and
+  filtered by category, resource, platform, tag and kind. Expanding a row
+  shows its locator, the static history or the remote version requests with
+  parsers and format, the fallback, the download URL and checksum source for
+  every version through the canonical URL and each mirror, and the artifact
+  JSON.
 - **Host selection:** `selectVariant` for a resource and platform by default,
   exact tag set or variant ID, including its rejection codes; the selected
   artifact can be opened in the artifacts view.
