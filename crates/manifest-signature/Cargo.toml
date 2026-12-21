@@ -5,9 +5,13 @@ edition.workspace = true
 description = "Signing and verification of published manifest bytes"
 license.workspace = true
 
+[features]
+signing = ["dep:minisign"]
+
 [dependencies]
 ct-codecs.workspace = true
-minisign.workspace = true
+minisign-verify.workspace = true
+minisign = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 snafu.workspace = true

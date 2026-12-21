@@ -575,6 +575,11 @@ pnpm exec prettier --write conformance/resolve/reference-golden.json
 with fixed keys. Inputs name the algorithm and give each text as inline
 `<field>` or as `<field>_file`, a path under `conformance/`; keys in `trusted` and
 `verify_with` are `{ file }` or `{ text }`. Success is `{ ok: true }`.
+The legacy Ed25519 negative case uses the public test vector from
+`minisign-verify` 0.3.2 (`ED25519_LEGACY_SIG`, message `test`).
+Native verification runs without the signing feature. The conformance task
+enables it explicitly to exercise both operations.
+
 Signatures are randomized, so a sign case passes when its signature parses back
 and verifies with `verify_with`; it never compares signature text. A public key
 that cannot be parsed is located as `arg.trusted[<i>]`.

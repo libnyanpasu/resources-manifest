@@ -209,5 +209,27 @@
         "fields": {}
       }
     }
+  },
+  {
+    "name": "signature.verify.reject_legacy",
+    "input": {
+      "algorithm": "minisign",
+      "message": "test",
+      "signature": "untrusted comment: signature from minisign secret key\nRWQf6LRCGA9i59SLOFxz6NxvASXDJeRtuZykwQepbDEGt87ig1BNpWaVWuNrm73YiIiJbq71Wi+dP9eKL8OC351vwIasSSbXxwA=\ntrusted comment: timestamp:1555779966\tfile:test\nQtKMXWyYcwdpZAlPF7tE2ENJkRd1ujvKjlj1m9RtHTBnZPa5WKU5uWRs5GoP5M/VqE81QFuMKI5k/SfNQUaOAA==",
+      "trusted": [
+        {
+          "text": "RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.verification_failed",
+        "path": "arg.signature",
+        "fields": {
+          "key_id": "E7620F1842B4E81F"
+        }
+      }
+    }
   }
 ]

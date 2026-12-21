@@ -13,7 +13,7 @@ crate-type = ["cdylib", "rlib"]
 manifest-core.workspace = true
 manifest-metadata.workspace = true
 manifest-parser.workspace = true
-manifest-signature.workspace = true
+manifest-signature = { workspace = true, features = ["signing"] }
 js-sys.workspace = true
 serde.workspace = true
 serde_json.workspace = true
