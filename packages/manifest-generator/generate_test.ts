@@ -833,6 +833,30 @@ test("a latest stable release without a digest fails without writing", async (t)
   assert.deepEqual(await readdir(out), []);
 });
 
+function assertBaseVariants(resources: ResourceManifest["resources"]): void {
+  for (const [id, resource] of Object.entries(resources)) {
+    if (resource.category !== "core") continue;
+    const platforms = new Set([
+      ...Object.keys(resource.default_variants),
+      ...resource.variants.flatMap((variant) => Object.keys(variant.artifacts)),
+    ]);
+    const channels = resource.tags.filter((tag) => tag.group === "channel");
+    assert.ok(platforms.size && channels.length, id);
+
+    for (const platform of platforms) {
+      for (const channel of channels) {
+        const bases = resource.variants.filter(
+          (variant) =>
+            Object.hasOwn(variant.artifacts, platform) &&
+            variant.tags.length === 1 &&
+            variant.tags[0]!.id === channel.id,
+        );
+        assert.equal(bases.length, 1, id + "/" + platform + "/" + channel.id);
+      }
+    }
+  }
+}
+
 test("the production template compiles and plans every alpha version", async () => {
   const snapshot: ManifestSnapshot = {
     observed_at: NOW.toISOString(),
@@ -884,6 +908,21 @@ test("the production template compiles and plans every alpha version", async () 
     NOW.toISOString(),
   );
   using validated = validateManifest(manifest);
+  assertBaseVariants(manifest.resources);
+  for (const mutation of ["missing", "duplicate", "extra tag"]) {
+    const core = structuredClone(manifest.resources.mihomo!);
+    const base = core.variants.find((variant) => variant.id === "stable")!;
+    if (mutation === "missing") delete base.artifacts["windows-x86_64"];
+    if (mutation === "duplicate") core.variants.push(structuredClone(base));
+    if (mutation === "extra tag")
+      base.tags.push(core.tags.find((tag) => tag.group === "cpu")!);
+
+    assert.throws(
+      () => assertBaseVariants({ future: core }),
+      /future\/windows-x86_64\/channel:stable/,
+    );
+  }
+
   // A composite version lists its parts in plan order, then its format.
   assert.ok(
     summarize(manifest)
