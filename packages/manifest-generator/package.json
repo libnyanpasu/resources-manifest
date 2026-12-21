@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./main.ts",
+    "./publication": "./publication.ts",
     "./config": "./config.ts"
   },
   "bin": {

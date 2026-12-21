@@ -38,10 +38,10 @@ hold them. A field of the wrong type fails with `config.invalid` before any
 request is made, naming the field, and an empty secret variable fails with
 `config.missing_env`.
 
-The default config does not sign yet. To sign, generate a key pair with the
-minisign tool (`minisign -G -p manifest.pub -s manifest.key`), put the public
-key into `signing.publicKey` and build it into the hosts, and keep the secret
-key and its passphrase in CI secrets.
+The default config generates unsigned candidates. Automated signing runs in
+a separate protected environment with a pinned public key. See the
+[release guide](../../scripts/README.md#publication-and-key-rotation). Keep the
+production private key out of the generator.
 
 ## What it produces
 
@@ -86,8 +86,8 @@ apart from `updated_at`, the existing `snapshot.json` still reproduces it, the
 existing `summary.md` matches it, and the existing signature verifies the
 existing manifest with the public key, or, without signing, there is none.
 Each file is replaced through a temporary file and a rename: the snapshot, then
-the manifest, then its signature, then the summary; without signing, an old
-signature is deleted. A missing or malformed existing file, a snapshot that no
+the manifest, then its signature, then the summary. Unsigned runs refuse to
+overwrite signed output. A missing or malformed existing file, a snapshot that no
 longer reproduces the manifest, a stale summary or a signature that does not
 verify makes the next run rewrite them all.
 
