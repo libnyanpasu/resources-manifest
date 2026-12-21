@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdir, rename, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import type { ChecksumAlgorithm, SupportedPlatform } from "@manifest/metadata";
@@ -20,6 +21,7 @@ import {
   type VerifyPolicy,
 } from "@manifest/runtime";
 import {
+  boundedBytes,
   downloadArtifact,
   hostError,
   readBytes,
@@ -151,7 +153,7 @@ export async function run(
   const read = (location: string, path: "http.manifest" | "http.signature") =>
     isUrl(location)
       ? readBytes(location, path, deps.timeoutMs)
-      : readFile(location);
+      : boundedBytes(createReadStream(location));
   const bytes = await read(manifestPath, "http.manifest");
   // The signature covers the published bytes, so it is checked before they
   // are decoded (design §9.1).

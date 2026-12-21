@@ -167,9 +167,15 @@ export async function readResponse(
 
 /** Reads a body of at most the parser body limit. */
 async function readBody(response: Response): Promise<Buffer> {
+  return boundedBytes(response.body ?? []);
+}
+
+export async function boundedBytes(
+  source: AsyncIterable<Uint8Array> | Uint8Array[],
+): Promise<Buffer> {
   const chunks: Uint8Array[] = [];
   let bytes = 0;
-  for await (const chunk of response.body ?? []) {
+  for await (const chunk of source) {
     bytes += chunk.byteLength;
     if (bytes > BODY_LIMIT) throw sizeError("response.body", BODY_LIMIT, bytes);
     chunks.push(chunk);
