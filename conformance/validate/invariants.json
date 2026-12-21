@@ -7277,5 +7277,237 @@
         }
       }
     }
+  },
+  {
+    "name": "validate.binary.traversal",
+    "input": {
+      "manifest_version": "2.0",
+      "registries": {
+        "main": {
+          "name": "Main",
+          "url_template": "https://origin.test/{artifact}"
+        },
+        "meta": {
+          "name": "Metadata",
+          "url_template": "https://meta.test/{artifact}"
+        }
+      },
+      "mirrors": {},
+      "resources": {
+        "sample": {
+          "name": "Sample",
+          "category": "core",
+          "registry": "main",
+          "tags": [],
+          "default_variants": {
+            "linux-amd64": "stable"
+          },
+          "variants": [
+            {
+              "id": "stable",
+              "name": "Stable",
+              "tag_key": "",
+              "tags": [],
+              "artifacts": {
+                "linux-amd64": {
+                  "artifact": "pkg.zip",
+                  "version": {
+                    "type": "static",
+                    "latest": "v2",
+                    "releases": [
+                      {
+                        "version": "v2",
+                        "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                      }
+                    ]
+                  },
+                  "binary": "../core"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "validate.binary",
+        "path": "resources.sample.variants[0].artifacts.linux-amd64.binary",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "validate.binary.stream",
+    "input": {
+      "manifest_version": "2.0",
+      "registries": {
+        "main": {
+          "name": "Main",
+          "url_template": "https://origin.test/{artifact}"
+        },
+        "meta": {
+          "name": "Metadata",
+          "url_template": "https://meta.test/{artifact}"
+        }
+      },
+      "mirrors": {},
+      "resources": {
+        "sample": {
+          "name": "Sample",
+          "category": "core",
+          "registry": "main",
+          "tags": [],
+          "default_variants": {
+            "linux-amd64": "stable"
+          },
+          "variants": [
+            {
+              "id": "stable",
+              "name": "Stable",
+              "tag_key": "",
+              "tags": [],
+              "artifacts": {
+                "linux-amd64": {
+                  "artifact": "pkg.gz",
+                  "version": {
+                    "type": "static",
+                    "latest": "v2",
+                    "releases": [
+                      {
+                        "version": "v2",
+                        "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                      }
+                    ]
+                  },
+                  "binary": "core"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "validate.binary",
+        "path": "resources.sample.variants[0].artifacts.linux-amd64.binary",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "validate.binary.bare",
+    "input": {
+      "manifest_version": "2.0",
+      "registries": {
+        "main": {
+          "name": "Main",
+          "url_template": "https://origin.test/{artifact}"
+        },
+        "meta": {
+          "name": "Metadata",
+          "url_template": "https://meta.test/{artifact}"
+        }
+      },
+      "mirrors": {},
+      "resources": {
+        "sample": {
+          "name": "Sample",
+          "category": "core",
+          "registry": "main",
+          "tags": [],
+          "default_variants": {
+            "linux-amd64": "stable"
+          },
+          "variants": [
+            {
+              "id": "stable",
+              "name": "Stable",
+              "tag_key": "",
+              "tags": [],
+              "artifacts": {
+                "linux-amd64": {
+                  "artifact": "pkg",
+                  "version": {
+                    "type": "static",
+                    "latest": "v2",
+                    "releases": [
+                      {
+                        "version": "v2",
+                        "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                      }
+                    ]
+                  },
+                  "binary": "core"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "error": {
+        "code": "validate.binary",
+        "path": "resources.sample.variants[0].artifacts.linux-amd64.binary",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "validate.binary.archive",
+    "input": {
+      "manifest_version": "2.0",
+      "registries": {
+        "main": {
+          "name": "Main",
+          "url_template": "https://origin.test/{artifact}"
+        },
+        "meta": {
+          "name": "Metadata",
+          "url_template": "https://meta.test/{artifact}"
+        }
+      },
+      "mirrors": {},
+      "resources": {
+        "sample": {
+          "name": "Sample",
+          "category": "core",
+          "registry": "main",
+          "tags": [],
+          "default_variants": {
+            "linux-amd64": "stable"
+          },
+          "variants": [
+            {
+              "id": "stable",
+              "name": "Stable",
+              "tag_key": "",
+              "tags": [],
+              "artifacts": {
+                "linux-amd64": {
+                  "artifact": "pkg-{version}.zip",
+                  "version": {
+                    "type": "static",
+                    "latest": "v2",
+                    "releases": [
+                      {
+                        "version": "v2",
+                        "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                      }
+                    ]
+                  },
+                  "binary": "pkg-{version}/bin/core"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "ok": true
+    }
   }
 ]

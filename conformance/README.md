@@ -298,13 +298,14 @@ snapshot, both with string version `"2.0"`. Runners consume the case input direc
 without implicit migration; a separate regression also loads the snapshot itself.
 
 B1 `crates/manifest-core/tests/conformance.rs` recursively executes every validate
-and compat JSON file. `validate/invariants.json` adds 72 cases to the existing
-snapshot case: 73 total, 22 positive and 51 negative, covering the eleven
+and compat JSON file. `validate/invariants.json` adds 76 cases to the existing
+snapshot case: 77 total, 23 positive and 54 negative, covering the twelve
 invariant groups of design §5.6 and G6. Names below omit `validate.`; full
 codes/fields are in [design §5.6](../docs/spec/2026-11-06-manifest-core-parsers/design.md).
 
 | Invariant/code suffix | Positive cases                                                              | Negative examples                                                                                                                                                                                    |
 | --------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `binary`              | `binary.archive`                                                            | `binary.traversal`, `binary.stream`, `binary.bare`                                                                                                                                                   |
 | `ids`                 | `ids.valid`                                                                 | `ids.invalid_variant`, `ids.invalid_category`, `ids.duplicate_catalog`, `ids.duplicate_variant_tag`, `ids.duplicate_variant`                                                                         |
 | `tag_key`             | `tag_key.canonical`                                                         | `tag_key.forged`, `tag_key.unsorted`                                                                                                                                                                 |
 | `expanded_tag`        | `expanded_tag.consistent`                                                   | `expanded_tag.unknown`, `expanded_tag.mismatched_name` / `group` / `description`                                                                                                                     |

@@ -30,6 +30,8 @@ interface OptionalBuild {
   tag: string;
   /** Only the platforms whose build differs from the default. */
   artifacts: Artifacts;
+  /** Only when the rolling tag publishes a different set of builds. */
+  alphaArtifacts?: Artifacts;
 }
 
 const GITHUB_ASSETS_CHECKSUM: RemoteChecksumResourceTemplate = {
@@ -93,6 +95,7 @@ function resource(options: {
   artifacts: Artifacts;
   optional?: OptionalBuild[];
   tags?: TagCatalog;
+  binary?: (artifact: string) => string | undefined;
   alphaVersion: (artifact: string) => RemoteVersionTemplate;
 }): ResourceTemplate {
   const flavors = [
@@ -108,10 +111,15 @@ function resource(options: {
         release: channel.id === "stable" ? "{version}" : options.alphaTag,
       },
       artifacts: Object.fromEntries(
-        Object.entries(flavor.artifacts).map(([platform, artifact]) => [
+        Object.entries(
+          channel.id === "alpha" && "alphaArtifacts" in flavor
+            ? (flavor.alphaArtifacts ?? flavor.artifacts)
+            : flavor.artifacts,
+        ).map(([platform, artifact]) => [
           platform,
           {
             artifact,
+            binary: options.binary?.(artifact),
             version:
               channel.id === "stable"
                 ? { type: "static", releases: "stable" }
@@ -151,6 +159,10 @@ function resource(options: {
  */
 const mihomo = resource({
   name: "Mihomo",
+  binary: (artifact) =>
+    artifact.endsWith(".zip")
+      ? artifact.replace("-{version}.zip", ".exe")
+      : undefined,
   owner: "MetaCubeX",
   repo: "mihomo",
   alphaTag: "Prerelease-Alpha",
@@ -187,6 +199,10 @@ const mihomo = resource({
  */
 const meow = resource({
   name: "Meow",
+  binary: (artifact) =>
+    artifact.endsWith(".zip")
+      ? artifact.slice(0, -4) + "/meow.exe"
+      : artifact.slice(0, -7) + "/meow",
   owner: "meow-rs",
   repo: "meow-rs",
   alphaTag: "Prerelease-Alpha",
@@ -221,6 +237,11 @@ const meow = resource({
     };
   },
 });
+
+const CLASH_WINDOWS_STATIC_CRT = {
+  "windows-x86_64": "clash-rs-x86_64-pc-windows-msvc-static-crt.exe",
+  "windows-arm64": "clash-rs-aarch64-pc-windows-msvc-static-crt.exe",
+};
 
 /**
  * Clash Rust's alpha version combines the latest stable tag with the commit
@@ -261,9 +282,10 @@ const clashRs = resource({
       suffix: "static-crt",
       name: "static CRT",
       tag: "crt:static",
+      // The rolling tag no longer ships static-crt builds for macOS.
+      alphaArtifacts: CLASH_WINDOWS_STATIC_CRT,
       artifacts: {
-        "windows-x86_64": "clash-rs-x86_64-pc-windows-msvc-static-crt.exe",
-        "windows-arm64": "clash-rs-aarch64-pc-windows-msvc-static-crt.exe",
+        ...CLASH_WINDOWS_STATIC_CRT,
         "darwin-arm64": "clash-rs-aarch64-apple-darwin-static-crt",
         "darwin-x64": "clash-rs-x86_64-apple-darwin-static-crt",
       },

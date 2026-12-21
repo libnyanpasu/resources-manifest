@@ -34,6 +34,7 @@ export type DownloadOptions = {
 
 export type DownloadPlan = {
   artifact: string;
+  binary?: string;
   version: string;
   request: RequestPlan;
   checksum: ResolvedChecksum | null;
@@ -103,6 +104,7 @@ export type RemoteVersionPlan = {
 
 /**  A rendered artifact name and its canonical download URL. */
 export type RenderedArtifact = {
+  binary?: string;
   artifact: string;
   canonical_url: string;
 };

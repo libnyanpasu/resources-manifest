@@ -114,7 +114,15 @@ pub(super) fn collect(manifest: &ResourceManifest) -> Vec<ValidationError> {
                 }
             }
             for (platform, artifact) in &variant.artifacts {
-                let path = format!("{path}.artifacts.{}.version", platform_name(*platform));
+                let path = format!("{path}.artifacts.{}", platform_name(*platform));
+                if let Some(binary) = &artifact.binary
+                    && !crate::archive::valid_binary(&artifact.artifact, binary, true)
+                {
+                    errors.push(ValidationError::ValidateBinary {
+                        path: format!("{path}.binary"),
+                    });
+                }
+                let path = format!("{path}.version");
                 match &artifact.version {
                     ResourceArtifactVersionTemplate::Static { latest, releases } => {
                         let mut versions = BTreeSet::new();

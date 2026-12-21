@@ -35,6 +35,12 @@ TypeScript and JSON Schema are structural contracts aligned with the wire format
 - `ResourceChecksum` permits only `<algorithm>:<hex>` through its TS template
   literal/schema pattern, and schemas require normalized lowercase. Templates carry
   no checksums: static history and remote fallbacks come from the snapshot.
+- A zip or tar.gz artifact can name its executable with `binary`. Core renders
+  it using the artifact scope. The result is a slash-separated relative path of
+  ASCII letters, digits, dots, underscores, pluses and hyphens. Empty components,
+  trailing dots and reserved device names are rejected. Plain files and single
+  gzip streams omit it. Archive consumers must require a unique regular member
+  matching the entire rendered path and enforce extraction limits while reading.
 - Snapshot IDs are decimal strings (`^[0-9]+$`), because a JS number cannot hold
   every GitHub ID. Templates and snapshots reject unknown fields.
 - Optional TS/schema fields accept absence or a concrete value, never null.

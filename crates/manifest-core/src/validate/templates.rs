@@ -124,6 +124,15 @@ fn check_all(manifest: &ResourceManifest, errors: &mut Errors<'_>) {
                         &builtins,
                         errors,
                     );
+                    if let Some(binary) = &artifact.binary {
+                        inspect_dependencies(
+                            binary,
+                            &format!("{artifact_path}.binary"),
+                            &values,
+                            &builtins,
+                            errors,
+                        );
+                    }
                     let mut scope = registry_scope(manifest, &resource.registry);
                     scope.extend(values.clone());
                     let mut canonical_builtins = builtins;

@@ -126,7 +126,7 @@ mod validate {
             }
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
-        assert_eq!(negative_codes.len(), 11, "all invariant codes covered");
+        assert_eq!(negative_codes.len(), 12, "all invariant codes covered");
         for code in &negative_codes {
             assert!(positive_codes.contains(*code), "positive case for {code}");
         }

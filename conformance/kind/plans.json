@@ -4297,5 +4297,146 @@
         "version": "0.10.11-alpha+sha.bd22442"
       }
     }
+  },
+  {
+    "name": "kind.plan.binary_version",
+    "input": {
+      "operation": "download",
+      "manifest": {
+        "manifest_version": "2.0",
+        "registries": {
+          "main": {
+            "name": "Main",
+            "url_template": "https://origin.test/{artifact}"
+          },
+          "meta": {
+            "name": "Metadata",
+            "url_template": "https://meta.test/{artifact}"
+          }
+        },
+        "mirrors": {},
+        "resources": {
+          "sample": {
+            "name": "Sample",
+            "category": "core",
+            "registry": "main",
+            "tags": [],
+            "default_variants": {
+              "linux-amd64": "stable"
+            },
+            "variants": [
+              {
+                "id": "stable",
+                "name": "Stable",
+                "tag_key": "",
+                "tags": [],
+                "artifacts": {
+                  "linux-amd64": {
+                    "artifact": "pkg-{version}.zip",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        }
+                      ]
+                    },
+                    "binary": "pkg-{version}/bin/core"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "resource": "sample",
+      "platform": "linux-amd64"
+    },
+    "expect": {
+      "ok": {
+        "artifact": "pkg-v2.zip",
+        "version": "v2",
+        "request": {
+          "canonical_url": "https://origin.test/pkg-v2.zip",
+          "mirror_url": null,
+          "kind": "authoritative"
+        },
+        "checksum": {
+          "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "kind": "authoritative"
+        },
+        "checksum_request": null,
+        "binary": "pkg-v2/bin/core"
+      }
+    }
+  },
+  {
+    "name": "kind.plan.binary_unsafe_expansion",
+    "input": {
+      "operation": "download",
+      "manifest": {
+        "manifest_version": "2.0",
+        "registries": {
+          "main": {
+            "name": "Main",
+            "url_template": "https://origin.test/{artifact}"
+          },
+          "meta": {
+            "name": "Metadata",
+            "url_template": "https://meta.test/{artifact}"
+          }
+        },
+        "mirrors": {},
+        "resources": {
+          "sample": {
+            "name": "Sample",
+            "category": "core",
+            "registry": "main",
+            "tags": [],
+            "default_variants": {
+              "linux-amd64": "stable"
+            },
+            "variants": [
+              {
+                "id": "stable",
+                "name": "Stable",
+                "tag_key": "",
+                "tags": [],
+                "artifacts": {
+                  "linux-amd64": {
+                    "artifact": "pkg-{version}.zip",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+                        }
+                      ]
+                    },
+                    "binary": "{dir}/core",
+                    "source": {
+                      "dir": ".."
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "resource": "sample",
+      "platform": "linux-amd64"
+    },
+    "expect": {
+      "error": {
+        "code": "resolve.invalid_binary",
+        "path": "resources.sample.variants[0].artifacts.linux-amd64.binary",
+        "fields": {}
+      }
+    }
   }
 ]

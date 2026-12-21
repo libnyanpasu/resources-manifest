@@ -423,6 +423,10 @@ pub enum ResourceArtifactVersionTemplate {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, Type)]
 pub struct ResourceArtifactTemplate {
     pub artifact: String,
+    /// Relative executable member of a zip or tar.gz archive, before rendering.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub binary: Option<String>,
     /// Artifact-level URL variables.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(optional)]
@@ -615,6 +619,10 @@ impl Type for HistoryLimit {
 #[serde(deny_unknown_fields)]
 pub struct TemplateArtifact {
     pub artifact: String,
+    /// Relative executable member of a zip or tar.gz archive, before rendering.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub binary: Option<String>,
     /// Artifact-level URL variables.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(optional)]

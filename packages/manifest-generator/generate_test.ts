@@ -21,6 +21,7 @@ import {
   ManifestRuntimeError,
   compileManifest,
   finishVersion,
+  planDownload,
   planVersion,
   selectVariant,
   validateManifest,
@@ -895,6 +896,36 @@ test("the production template compiles and plans every alpha version", async () 
     (resourceId) => config.template.resources[resourceId]!.category === "core",
   );
   assert.deepEqual(cores, ["clash_rs", "meow", "mihomo"]);
+  for (const [id, platform, variant, expected] of [
+    [
+      "meow",
+      "windows-arm64",
+      "stable",
+      "meow-v1.0.0-aarch64-pc-windows-msvc/meow.exe",
+    ],
+    [
+      "meow",
+      "linux-amd64",
+      "alpha-gnu",
+      "meow-alpha-3d2d196-x86_64-unknown-linux-gnu/meow",
+    ],
+    [
+      "mihomo",
+      "windows-x86_64",
+      "stable-x86-64-v3",
+      "mihomo-windows-amd64-v3.exe",
+    ],
+    ["mihomo", "darwin-arm64", "stable", undefined],
+    ["clash_rs", "windows-arm64", "stable", undefined],
+  ] as const) {
+    using selected = selectVariant(validated, id, platform, { id: variant });
+    using download = planDownload(
+      selected,
+      variant.startsWith("alpha") ? { version: version[id] } : {},
+    );
+    assert.equal(download.value.binary, expected);
+  }
+
   const plans = cores.map((resourceId) => {
     using selected = selectVariant(validated, resourceId, "linux-aarch64", {
       tags: ["channel:alpha"],
@@ -951,7 +982,7 @@ test("the production template compiles and plans every alpha version", async () 
         "channel:alpha windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
         "channel:alpha+libc:gnu linux-aarch64,linux-amd64",
         "channel:alpha+libc:musl linux-amd64",
-        "channel:alpha+crt:static windows-x86_64,windows-arm64,darwin-arm64,darwin-x64",
+        "channel:alpha+crt:static windows-x86_64,windows-arm64",
       ],
       meow: [
         "channel:stable windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",

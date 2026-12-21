@@ -2,6 +2,7 @@ use manifest_metadata::ResourceManifest;
 use serde_json::{Value, json};
 use snafu::Snafu;
 
+mod archive;
 mod compile;
 mod kind;
 mod plan;
@@ -10,6 +11,7 @@ mod scope;
 mod validate;
 mod verify;
 
+pub use archive::{ArchiveEntry, select_binary};
 pub use compile::{CompileError, CompileErrors, ReleaseSourceReason, SnapshotReason, compile};
 pub use kind::{
     ChecksumKind, VariantChecksumKind, artifact_checksum_kind, list_variant_checksum_kinds,
@@ -236,6 +238,8 @@ pub enum ValidationError {
     },
     #[snafu(display("unknown template variable {variable:?} at {path}"))]
     ResolveVariable { path: String, variable: String },
+    #[snafu(display("invalid archive binary at {path}"))]
+    ValidateBinary { path: String },
     #[snafu(display("invalid composite version parts at {path}: {reason}"))]
     ValidateVersionParts {
         path: String,
@@ -257,6 +261,7 @@ impl ValidationError {
             Self::ResolveReference { .. } => "validate.reference",
             Self::ReadHistory { .. } => "validate.static_history",
             Self::CompileParser { .. } => "validate.parser_compile",
+            Self::ValidateBinary { .. } => "validate.binary",
             Self::ResolveVariable { .. } => "validate.template_variable",
             Self::ValidateVersionParts { .. } => "validate.version_parts",
         }
@@ -274,6 +279,7 @@ impl ValidationError {
             | Self::ResolveReference { path, .. }
             | Self::ReadHistory { path, .. }
             | Self::CompileParser { path, .. }
+            | Self::ValidateBinary { path }
             | Self::ResolveVariable { path, .. }
             | Self::ValidateVersionParts { path, .. } => path,
         }
@@ -320,6 +326,7 @@ impl ValidationError {
             } => {
                 json!({ "reason": reason, "details": details })
             }
+            Self::ValidateBinary { .. } => json!({}),
             Self::ResolveVariable { variable, .. } => json!({ "variable": variable }),
             Self::ValidateVersionParts { reason, part, .. } => {
                 json!({ "reason": reason.as_str(), "part": part })
