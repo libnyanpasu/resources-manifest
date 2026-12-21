@@ -35,7 +35,7 @@ import { summarize } from "./summary.ts";
 
 export const GITHUB_API = "https://api.github.com";
 const PAGE_SIZE = 100;
-const DIGEST = /^(md5:[0-9a-f]{32}|sha256:[0-9a-f]{64}|sha512:[0-9a-f]{128})$/;
+const DIGEST = /^(sha256:[0-9a-f]{64}|sha512:[0-9a-f]{128})$/;
 
 /** The detached signature written beside `resources.json`. */
 const SIGNATURE_FILE = "resources.json.minisig";
@@ -302,7 +302,7 @@ function requireLatestDigests(manifest: ResourceManifest): void {
         const latest = version.releases.find(
           (release) => release.version === version.latest,
         );
-        if (!latest?.checksum) {
+        if (!latest?.checksum || !DIGEST.test(latest.checksum)) {
           throw new Error(
             `${resourceId}/${variant.id}/${platform}: latest release ${version.latest} has no digest`,
           );

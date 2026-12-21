@@ -32,7 +32,7 @@ pub use manifest_signature::SignatureAlgorithm;
 pub use parse::{finish_checksum, finish_version, parse_checksum, parse_version};
 pub use plan::{plan_download, plan_version, render_artifact, render_template};
 pub use signature::{sign, verify_sign};
-pub use verify::{check_policy, compare_digest};
+pub use verify::{check_algorithm, check_policy, compare_digest};
 pub use wire::{LimitsInput, RemoteResponseInput, RenderedArtifact, TemplateValue};
 
 /// Type imports for the annotations on the exports. The plan value types are

@@ -217,6 +217,39 @@ function rejectsWith(code: string, path?: string) {
   };
 }
 
+test("weak final checksums fail before artifact requests on every route", async (t) => {
+  const weak = "md5:00000000000000000000000000000000";
+  for (const mode of ["static", "parsed", "snapshot"]) {
+    const f = await fixture(t, mode !== "static");
+    const args = [];
+    if (f.version.type === "static") {
+      f.version.releases[0]!.checksum = weak;
+      args.push("--mirror", "proxy");
+    } else {
+      f.version.fallback!.checksum = weak;
+      f.routes["/checksums.txt"] = { body: weak };
+      args.push("--allow-" + mode);
+    }
+
+    await assert.rejects(f.run(args), (error: unknown) => {
+      assert.ok(error instanceof ManifestRuntimeError);
+      assert.equal(error.code, "verify.algorithm_rejected");
+      assert.equal(error.path, "arg.algorithm");
+      assert.deepEqual(error.fields, { algorithm: "md5" });
+      return true;
+    });
+    assert.deepEqual(
+      f.requests,
+      mode === "static"
+        ? []
+        : mode === "parsed"
+          ? ["/version.txt", "/checksums.txt"]
+          : ["/version.txt"],
+    );
+    assert.deepEqual(await readdir(f.out), []);
+  }
+});
+
 test("environment proxy routes requests and NO_PROXY bypasses it", async (t) => {
   const [major, minor] = process.versions.node.split(".").map(Number);
   if (major < 24 && (major !== 22 || minor < 21)) {

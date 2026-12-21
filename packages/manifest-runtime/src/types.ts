@@ -355,17 +355,22 @@ export type VariantSelection = {
 
 export type VerifyError =
   | ({
+      CheckAlgorithm: {
+        algorithm: ChecksumAlgorithm;
+      };
+    } & { CheckKind?: never; CompareDigest?: never })
+  | ({
       CheckKind: {
         kind: ChecksumKind;
       };
-    } & { CompareDigest?: never })
+    } & { CheckAlgorithm?: never; CompareDigest?: never })
   | ({
       CompareDigest: {
         algorithm: ChecksumAlgorithm;
         expected: string;
         actual: string;
       };
-    } & { CheckKind?: never });
+    } & { CheckAlgorithm?: never; CheckKind?: never });
 
 export type VerifyPolicy = {
   allow_parsed?: boolean;
