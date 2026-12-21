@@ -9,6 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -26,6 +27,7 @@ import {
   SUMMARY,
   readTree,
 } from "./branch.ts";
+import { addToSite, probeSite } from "./site.ts";
 import { verifyBundle } from "./verify.ts";
 
 const keys = join(root, "conformance/fixtures/signature");
@@ -73,7 +75,7 @@ function candidate(dir: string, digest: ResourceChecksum) {
   writeFileSync(join(dir, SUMMARY), summarize(manifest));
 }
 
-test("isolated signer and push bind raw bytes, policy and the production template", (t) => {
+test("isolated signer and push bind raw bytes, policy and the production template", async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "publisher-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const dir = join(cwd, "candidate");
@@ -113,6 +115,10 @@ test("isolated signer and push bind raw bytes, policy and the production templat
     } else assert.equal(result.status, 0, result.stderr);
   };
 
+  const pinned = join(tools, "manifest.pub");
+  const site = () => mkdtempSync(join(cwd, "dist-"));
+  assert.equal(addToSite(cwd, site(), pinned), undefined);
+
   candidate(dir, "md5:00000000000000000000000000000000");
   run("sign", /rejected for installation/);
   candidate(dir, ("sha256:" + "ab".repeat(32)) as ResourceChecksum);
@@ -139,10 +145,22 @@ test("isolated signer and push bind raw bytes, policy and the production templat
   run("push");
   const first = latest(cwd)!;
   verifyBundle(readTree(cwd, first), pub);
+  const firstSite = site();
+  const initial = addToSite(cwd, firstSite, pinned)!;
+  assert.equal(initial.source, first);
+  assert.throws(() => addToSite(cwd, firstSite, pinned), /already contains/);
+  assert.throws(() => addToSite(cwd, site(), join(keys, "a.pub")), {
+    code: "signature.untrusted_key",
+    path: "arg.signature",
+    fields: { key_id: "0549996BF0E723C0" },
+  });
   rmSync(join(dir, SIGNATURE));
   run("sign");
   run("push");
   assert.equal(latest(cwd), first);
+  // A fresh build after a failed deployment must repopulate the site even
+  // though this signing run created no commit.
+  assert.deepEqual(addToSite(cwd, site(), pinned), initial);
   rmSync(join(dir, SIGNATURE));
   candidate(dir, ("sha512:" + "bc".repeat(64)) as ResourceChecksum);
   run("sign");
@@ -151,4 +169,41 @@ test("isolated signer and push bind raw bytes, policy and the production templat
   assert.notEqual(second, first);
   assert.equal(git("rev-parse", second + "^"), first);
   verifyBundle(readTree(cwd, second), pub);
+  const nextSite = site();
+  const next = addToSite(cwd, nextSite, pinned)!;
+  assert.equal(next.source, second);
+  let serving = firstSite;
+  const server = createServer((request, response) => {
+    const name = request.url?.split("/").at(-1);
+    if (
+      !name ||
+      ![MANIFEST, SIGNATURE, SUMMARY, SNAPSHOT].some((file) => file === name)
+    ) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.end(readFileSync(join(serving, name)));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const url = new URL(
+    "http://127.0.0.1:" + address.port + "/resources-manifest/",
+  );
+  await assert.rejects(
+    probeSite(url, next.hashes, pub),
+    /differs from manifest branch/,
+  );
+  serving = nextSite;
+  assert.equal(await probeSite(url, next.hashes, pub), next.manifest);
+  copyFileSync(join(firstSite, SIGNATURE), join(nextSite, SIGNATURE));
+  await assert.rejects(probeSite(url, next.hashes, pub), {
+    code: "signature.verification_failed",
+    path: "arg.signature",
+    fields: { key_id: "0549996BF0E723C0" },
+  });
 });

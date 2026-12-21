@@ -9,6 +9,10 @@ Native Rust hosts use `manifest-core`; Node hosts call the same semantics throug
 `@manifest/generator` captures upstream releases into a snapshot and compiles the
 manifest described by its config through the same core, signing it with minisign
 when configured; `@manifest/downloader` verifies that signature before decoding.
+The opt-in [publication workflow](scripts/README.md#publication-and-key-rotation)
+uses separate runners for generation, signing and publication. Every successful
+run reconciles the [Pages site](https://nyanpasu.org/resources-manifest/)
+with the latest verified manifest commit, including unchanged runs.
 The retirement of the upstream scripts is recorded in the design documents.
 
 ## Workspace layout
