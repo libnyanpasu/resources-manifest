@@ -1,0 +1,17 @@
+name: Set up the workspace
+description: Install the pinned Rust and Node toolchains and locked dependencies.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "24.16.0"
+        package-manager-cache: false
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    - shell: bash
+      run: rustup toolchain install 1.95.0 --profile minimal --target wasm32-unknown-unknown --component rustfmt,clippy
+    - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
+      with:
+        tool: wasm-bindgen@0.2.114
+    - shell: bash
+      run: pnpm install --frozen-lockfile

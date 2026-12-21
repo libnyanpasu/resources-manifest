@@ -16,6 +16,7 @@
     "fmt:check": "prettier --check .",
     "lint": "oxlint",
     "typecheck": "pnpm run build:wasm && tsc --noEmit -p tsconfig.json && pnpm --filter @manifest/viewer run check",
+    "test:publish": "node --test \"scripts/src/publish/*_test.ts\"",
     "test": "pnpm run build:wasm && node --test \"packages/*/*_test.ts\""
   },
   "devDependencies": {
