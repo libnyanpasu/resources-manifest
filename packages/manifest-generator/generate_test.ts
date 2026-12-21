@@ -615,7 +615,7 @@ test("a secret key not paired with the public key fails before any request", asy
   assert.deepEqual(await readdir(out), []);
 });
 
-test("missing or stale signatures are rewritten; unsigned runs remove them", async (t) => {
+test("missing or stale signatures are rewritten; unsigned runs preserve signed output", async (t) => {
   const server = await upstream(t);
   seed(server.releases);
   const out = await output(t);
@@ -639,9 +639,8 @@ test("missing or stale signatures are rewritten; unsigned runs remove them", asy
   assert.equal(await generate(signed), true);
   await signatureVerifies(out);
 
-  assert.equal(await generate(unsigned), true);
-  assert.ok(!(await readdir(out)).includes("resources.json.minisig"));
-  assert.equal(await generate(unsigned), false);
+  await assert.rejects(generate(unsigned), /refusing to overwrite/);
+  await signatureVerifies(out);
 });
 
 test("the command line signs with secrets from the named variables", async (t) => {
@@ -812,6 +811,19 @@ test("GitHub IDs keep every digit and the token stays off other origins", async 
     ),
   );
   assert.deepEqual(new Set(server.authorizations), new Set([undefined]));
+});
+
+test("oversized manifests fail before replacing any output", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const source = template(server.base);
+  source.resources.sample!.name = "x".repeat(2 * 1024 * 1024);
+  await assert.rejects(
+    generate({ out, template: source, api: server.base + "/api", now: NOW }),
+    /manifest exceeds 2 MiB/,
+  );
+  assert.deepEqual(await readdir(out), []);
 });
 
 test("weak latest checksums block generation and weak history stays display-only", async (t) => {
@@ -1014,11 +1026,11 @@ test("the production template compiles and plans every alpha version", async () 
     [
       [
         "commit",
-        "https://api.github.com/repos/ibigbug/clash-rs/commits/latest",
+        "https://api.github.com/repos/oxi-proxy/clash-rs/commits/latest",
       ],
       [
         "stable",
-        "https://api.github.com/repos/ibigbug/clash-rs/releases/latest",
+        "https://api.github.com/repos/oxi-proxy/clash-rs/releases/latest",
       ],
     ],
     [
@@ -1204,7 +1216,7 @@ test("summary.md lists every artifact with its version, source and kind", async 
     [
       "# Resource manifest summary",
       "",
-      "Manifest 2.0, updated 2026-11-09T12:00:00.000Z. Generated from `resources.json`; consumers do not read this file.",
+      "Manifest 2.0, updated 2026-11-09T12:00:00.000Z. Generated from `resources.json`; this summary and snapshot.json are unsigned.",
       "",
       "## Sample (`sample`)",
       "",

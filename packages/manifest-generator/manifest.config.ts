@@ -251,7 +251,7 @@ const CLASH_WINDOWS_STATIC_CRT = {
  */
 const clashRs = resource({
   name: "Clash Rust",
-  owner: "ibigbug",
+  owner: "oxi-proxy",
   repo: "clash-rs",
   alphaTag: "latest",
   artifacts: {

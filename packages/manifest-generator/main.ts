@@ -402,6 +402,13 @@ async function replace(path: string, text: string): Promise<void> {
 /** Generates the manifest; returns whether the output files were written. */
 export async function generate(options: GenerateOptions): Promise<boolean> {
   const template = options.template;
+  const out = resolve(options.out);
+  if (
+    !options.signing &&
+    (await readText(join(out, SIGNATURE_FILE))) !== undefined
+  ) {
+    throw new Error("refusing to overwrite signed output without signing");
+  }
   const now = (options.now ?? new Date()).toISOString();
   // A key that cannot sign, or does not pair with the public key, fails
   // before any request.
@@ -435,7 +442,9 @@ export async function generate(options: GenerateOptions): Promise<boolean> {
   const manifest = compileManifest(template, snapshot, now);
   requireLatestDigests(manifest);
 
-  const out = resolve(options.out);
+  const text = JSON.stringify(manifest, null, 2) + "\n";
+  if (Buffer.byteLength(text) > 2 * 1024 * 1024)
+    throw new Error("manifest exceeds 2 MiB");
   if (await unchanged(out, template, manifest, options.signing)) {
     context.log("unchanged; nothing written");
     return false;
@@ -448,15 +457,11 @@ export async function generate(options: GenerateOptions): Promise<boolean> {
     `${JSON.stringify(snapshot, null, 2)}\n`,
   );
   const manifestPath = join(out, "resources.json");
-  const text = `${JSON.stringify(manifest, null, 2)}\n`;
   const signature = options.signing
     ? signChecked(options.signing, new TextEncoder().encode(text))
     : undefined;
   await replace(manifestPath, text);
-  // Without signing, an old signature would not cover the new manifest.
-  if (signature === undefined) {
-    await rm(join(out, SIGNATURE_FILE), { force: true });
-  } else {
+  if (signature !== undefined) {
     await replace(join(out, SIGNATURE_FILE), signature);
   }
   await replace(join(out, "summary.md"), summarize(manifest));
