@@ -1,0 +1,142 @@
+name: Manifest
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/actions/setup/**"
+      - ".github/workflows/manifest.yml"
+      - "Cargo.*"
+      - "crates/**"
+      - "package.json"
+      - "pnpm*.yaml"
+      - "packages/manifest-generator/**"
+      - "packages/manifest-runtime/**"
+      - "scripts/src/publish/**"
+      - "scripts/src/wasm/**"
+
+permissions:
+  contents: read
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+env:
+  RUSTUP_TOOLCHAIN: "1.95.0"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  # Build independently so the generator can supply data only.
+  tools:
+    if: github.repository == 'libnyanpasu/resources-manifest' && github.ref == 'refs/heads/main' && github.ref_protected && vars.MANIFEST_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    outputs:
+      id: ${{ steps.artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: test -s packages/manifest-generator/manifest.pub
+      - run: pnpm run build:publisher
+      - id: artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publisher-${{ github.run_attempt }}
+          path: target/publisher
+          if-no-files-found: error
+          retention-days: 1
+
+  generate:
+    if: github.repository == 'libnyanpasu/resources-manifest' && github.ref == 'refs/heads/main' && github.ref_protected && vars.MANIFEST_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    outputs:
+      id: ${{ steps.artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm run generate:manifest
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - id: artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-${{ github.run_attempt }}
+          path: target/candidate
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: [tools, generate]
+    if: github.repository == 'libnyanpasu/resources-manifest' && github.ref == 'refs/heads/main' && github.ref_protected && vars.MANIFEST_PUBLISH_ENABLED == 'true' && needs.tools.outputs.id != '' && needs.generate.outputs.id != ''
+    environment: manifest-signing
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      id: ${{ steps.artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.16.0"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.tools.outputs.id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: tools
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.generate.outputs.id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: candidate
+      - run: node tools/bin/publisher.mjs sign candidate
+        env:
+          MANIFEST_SIGNING_KEY: ${{ secrets.MANIFEST_SIGNING_KEY }}
+          MANIFEST_SIGNING_PASSPHRASE: ${{ secrets.MANIFEST_SIGNING_PASSPHRASE }}
+      - id: artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-${{ github.run_attempt }}
+          path: candidate
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [tools, sign]
+    if: github.repository == 'libnyanpasu/resources-manifest' && github.ref == 'refs/heads/main' && github.ref_protected && vars.MANIFEST_PUBLISH_ENABLED == 'true' && needs.tools.outputs.id != '' && needs.sign.outputs.id != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.16.0"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.tools.outputs.id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: tools
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.sign.outputs.id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: signed
+      - run: node tools/bin/publisher.mjs push signed
+        env:
+          MANIFEST_PUSH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

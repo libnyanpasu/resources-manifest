@@ -60,7 +60,7 @@ consumption, has one `AbortSignal.timeout` deadline, defaulting to 30 seconds;
 each redirect hop has its own deadline. Every request rejects HTTPS-to-HTTP
 downgrades before sending the next hop with `http.insecure_redirect`. Only HTTP(S)
 URLs without userinfo or fragments are accepted. Manifest and parser bodies are
-stream-counted with a 2 MiB limit. Each declared received header value, including
+stream-counted with a 2 MiB limit. Local manifest and signature files have the same limit. Each declared received header value, including
 a fetch-combined value, is limited to 8 KiB before core splits it. Unconsumed bodies
 are canceled; timeout aborts both header waits and body reads. Runtime does not yet
 export limit-default accessors, so host HTTP limits follow design §5.5.

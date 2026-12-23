@@ -218,6 +218,24 @@ function rejectsWith(code: string, path?: string) {
   };
 }
 
+test("local manifest and signature reads enforce the HTTP body limit", async (t) => {
+  const f = await fixture(t);
+  const oversized = Buffer.alloc(BODY_LIMIT + 1);
+  const path = f.argv[1]!;
+  await writeFile(path, oversized);
+  await assert.rejects(
+    run(f.argv),
+    rejectsWith("parser.body_too_large", "response.body"),
+  );
+  await f.save();
+  await writeFile(path + ".minisig", oversized);
+  await assert.rejects(
+    run([...f.argv.slice(0, -1), "--public-key", "unused"]),
+    rejectsWith("parser.body_too_large", "response.body"),
+  );
+  assert.deepEqual(f.requests, []);
+});
+
 test("weak final checksums fail before artifact requests on every route", async (t) => {
   const weak = "md5:00000000000000000000000000000000";
   for (const mode of ["static", "parsed", "snapshot"]) {

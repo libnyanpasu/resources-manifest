@@ -97,7 +97,7 @@ export function summarize(manifest: ResourceManifest): string {
   const lines = [
     "# Resource manifest summary",
     "",
-    `Manifest ${plain(manifest.manifest_version)}, updated ${plain(manifest.updated_at ?? "—")}. Generated from \`resources.json\`; consumers do not read this file.`,
+    `Manifest ${plain(manifest.manifest_version)}, updated ${plain(manifest.updated_at ?? "—")}. Generated from \`resources.json\`; this summary and snapshot.json are unsigned.`,
   ];
   for (const [resourceId, resource] of Object.entries(manifest.resources)) {
     lines.push("", `## ${plain(resource.name)} (${code(resourceId)})`, "");
