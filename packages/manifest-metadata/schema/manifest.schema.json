@@ -228,6 +228,10 @@
         "artifact": {
           "type": "string"
         },
+        "binary": {
+          "description": "Relative executable member of a zip or tar.gz archive, before rendering.",
+          "type": "string"
+        },
         "source": {
           "description": "Artifact-level URL variables.",
           "type": "object",

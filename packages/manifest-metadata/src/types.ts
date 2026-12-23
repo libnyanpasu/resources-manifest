@@ -176,6 +176,8 @@ export type RemoteVersionTemplate =
  */
 export type ResourceArtifactTemplate = {
   artifact: string;
+  /**  Relative executable member of a zip or tar.gz archive, before rendering. */
+  binary?: string;
   /**  Artifact-level URL variables. */
   source?: { [key in string]: string };
   /**  Static traceable versions, or a remote version/checksum resolution plan. */
@@ -340,6 +342,8 @@ export type SupportedPlatform =
 /**  A platform artifact as authored in the template. */
 export type TemplateArtifact = {
   artifact: string;
+  /**  Relative executable member of a zip or tar.gz archive, before rendering. */
+  binary?: string;
   /**  Artifact-level URL variables. */
   source?: { [key in string]: string };
   version: TemplateArtifactVersion;

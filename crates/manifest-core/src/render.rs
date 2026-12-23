@@ -53,6 +53,8 @@ pub enum RenderError {
     },
     #[snafu(display("literal does not satisfy VersionLabel at {path}"))]
     ValidateLiteral { path: String },
+    #[snafu(display("invalid rendered archive binary at {path}"))]
+    ValidateBinary { path: String },
     #[snafu(display("invalid URL at {path}: {source}"))]
     ParseUrl {
         path: String,
@@ -79,6 +81,7 @@ impl RenderError {
             Self::ExpandCycle { .. } => "template.cycle",
             Self::ExpandDepth { .. } => "template.depth_exceeded",
             Self::RenderOutput { .. } => "template.output_too_large",
+            Self::ValidateBinary { .. } => "resolve.invalid_binary",
             Self::ValidateLiteral { .. } => "template.invalid_literal",
             Self::ParseUrl { .. } => "url.invalid",
             Self::ValidateScheme { .. } => "url.unsupported_scheme",
@@ -95,6 +98,7 @@ impl RenderError {
             | Self::ExpandCycle { path, .. }
             | Self::ExpandDepth { path, .. }
             | Self::RenderOutput { path, .. }
+            | Self::ValidateBinary { path }
             | Self::ValidateLiteral { path }
             | Self::ParseUrl { path, .. }
             | Self::ValidateScheme { path, .. }
@@ -115,7 +119,10 @@ impl RenderError {
             Self::ValidateScheme { scheme, .. } => json!({ "scheme": scheme }),
             Self::ValidateComponent { component, .. } => json!({ "component": component }),
             Self::FindRelease { version, .. } => json!({ "version": version }),
-            Self::ValidateLiteral { .. } | Self::ParseUrl { .. } | Self::ReadVersion { .. } => {
+            Self::ValidateBinary { .. }
+            | Self::ValidateLiteral { .. }
+            | Self::ParseUrl { .. }
+            | Self::ReadVersion { .. } => {
                 json!({})
             }
         }
@@ -260,6 +267,7 @@ pub struct ArtifactRenderOptions<'a> {
 #[must_use]
 pub struct RenderedArtifact {
     artifact: String,
+    binary: Option<String>,
     canonical_url: String,
 }
 
@@ -267,6 +275,12 @@ impl RenderedArtifact {
     #[must_use]
     pub fn artifact(&self) -> &str {
         &self.artifact
+    }
+
+    #[must_use]
+    /// Exact archive member after template expansion.
+    pub fn binary(&self) -> Option<&str> {
+        self.binary.as_deref()
     }
 
     #[must_use]
@@ -313,6 +327,19 @@ impl SelectedArtifact<'_> {
             limits,
             &mut Vec::new(),
         )?;
+        let binary = self
+            .artifact
+            .binary
+            .as_deref()
+            .map(|template| {
+                let path = format!("{artifact_path}.binary");
+                let member = render(template, &values, &path, limits, &mut Vec::new())?;
+                if !crate::archive::valid_binary(&artifact, &member, false) {
+                    return Err(RenderError::ValidateBinary { path });
+                }
+                Ok(member)
+            })
+            .transpose()?;
         let mut canonical = registry_scope(self.manifest.manifest(), &self.resource.registry);
         canonical.extend(values);
         canonical.insert(
@@ -334,6 +361,7 @@ impl SelectedArtifact<'_> {
         let url = validate_url(&text, &path)?;
         Ok(RenderedArtifact {
             artifact,
+            binary,
             canonical_url: url.into(),
         })
     }

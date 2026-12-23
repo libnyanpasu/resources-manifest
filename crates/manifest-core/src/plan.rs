@@ -432,6 +432,9 @@ impl ResolvedChecksum {
 #[must_use]
 pub struct DownloadPlan {
     artifact: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    binary: Option<String>,
     version: String,
     request: RequestPlan,
     checksum: Option<ResolvedChecksum>,
@@ -439,6 +442,12 @@ pub struct DownloadPlan {
 }
 
 impl DownloadPlan {
+    /// Exact relative member to extract after verifying the archive.
+    #[must_use]
+    pub fn binary(&self) -> Option<&str> {
+        self.binary.as_deref()
+    }
+
     #[must_use]
     pub fn artifact(&self) -> &str {
         &self.artifact
@@ -752,6 +761,7 @@ pub(crate) fn plan_download_with(
         })
         .transpose()?;
     Ok(DownloadPlan {
+        binary: rendered.binary().map(str::to_owned),
         artifact: rendered.artifact().to_owned(),
         version: version.to_owned(),
         request,

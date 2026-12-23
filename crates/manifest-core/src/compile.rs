@@ -380,6 +380,7 @@ fn expand(
                         platform,
                         ResourceArtifactTemplate {
                             artifact: artifact.artifact.clone(),
+                            binary: artifact.binary.clone(),
                             source: artifact.source.clone(),
                             version: version.clone(),
                         },

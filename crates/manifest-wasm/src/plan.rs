@@ -85,6 +85,7 @@ pub fn render_artifact(
         .map_err(core_error)?;
     encode(&RenderedArtifact {
         artifact: rendered.artifact().to_owned(),
+        binary: rendered.binary().map(str::to_owned),
         canonical_url: rendered.canonical_url().to_owned(),
     })
 }

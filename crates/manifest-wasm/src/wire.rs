@@ -121,6 +121,9 @@ impl TemplateValue {
 /// A rendered artifact name and its canonical download URL.
 #[derive(Debug, Serialize, Type)]
 pub struct RenderedArtifact {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub binary: Option<String>,
     pub artifact: String,
     pub canonical_url: String,
 }
