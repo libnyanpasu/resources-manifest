@@ -22,7 +22,7 @@ pub use plan::{
     VersionOptions, VersionPartPlan, VersionPlan, finish_checksum, finish_version, plan_download,
     plan_version, select_variant,
 };
-pub use verify::{VerifyError, VerifyPolicy, check_policy};
+pub use verify::{VerifyError, VerifyPolicy, check_algorithm, check_policy};
 
 pub use render::{
     ArtifactRenderOptions, RenderError, RenderedArtifact, SelectedArtifact, TemplateValue,

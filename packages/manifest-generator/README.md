@@ -108,7 +108,7 @@ The run fails and writes nothing when:
 - compilation fails, for example because the newest release lacks an
   artifact; every underlying `compile.*`, `validate.*` or render error is
   printed with its code and path;
-- the latest release of a stable artifact has no digest, which would leave the
+- the latest release of a stable artifact has no SHA-256 or SHA-512 digest, which would leave the
   default selection with checksum kind `none`;
 - a request fails or exceeds its limit. All requests live in
   [`http.ts`](http.ts), with a 30-second timeout covering the body, a 2 MiB limit

@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import type { ChecksumAlgorithm, SupportedPlatform } from "@manifest/metadata";
 import {
+  checkAlgorithm,
   checkPolicy,
   compareDigest,
   finishChecksum,
@@ -249,6 +250,7 @@ export async function run(
   checkPolicy(checksum.kind, policy);
   const separator = checksum.checksum.indexOf(":");
   const algorithm = checksum.checksum.slice(0, separator) as ChecksumAlgorithm;
+  checkAlgorithm(algorithm);
   const expected = checksum.checksum.slice(separator + 1);
   const out = resolve(values.out!);
   await mkdir(out, { recursive: true });

@@ -27,6 +27,10 @@ other request. Either at least one `--public-key` or an explicit
 
 ## Verification policy
 
+Every final checksum must also use SHA-256 or SHA-512. This applies to
+mirrors and all provenance settings, including unsigned input. Native hosts
+call `check_algorithm` on the resolved checksum before requesting the artifact.
+
 The default accepts only `authoritative`. Remote artifacts are rejected before
 version or checksum requests, with `version=unresolved` and guidance to use
 `--allow-parsed`. When allowed, the downloader prints the resolved version, kind,

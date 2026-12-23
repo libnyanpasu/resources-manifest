@@ -814,6 +814,41 @@ test("GitHub IDs keep every digit and the token stays off other origins", async 
   assert.deepEqual(new Set(server.authorizations), new Set([undefined]));
 });
 
+test("weak latest checksums block generation and weak history stays display-only", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const options = {
+    out,
+    template: template(server.base),
+    api: server.base + "/api",
+    now: NOW,
+  };
+  const latest = server.releases.find((release) => release.tag_name === "v3")!
+    .assets[0]!;
+  const previous = server.releases.find((release) => release.tag_name === "v2")!
+    .assets[0]!;
+  latest.digest = "md5:" + "ff".repeat(16);
+
+  await assert.rejects(generate(options), /latest release v3 has no digest/);
+  assert.deepEqual(await readdir(out), []);
+
+  previous.digest = latest.digest;
+  latest.digest = "sha512:" + "ab".repeat(64);
+  await generate(options);
+  const { manifest } = await written(out);
+  const version =
+    manifest.resources.sample!.variants[0]!.artifacts["linux-amd64"]!.version;
+  assert.equal(version.type, "static");
+  assert.deepEqual(
+    version.releases.map(({ version, checksum }) => [version, checksum]),
+    [
+      ["v3", latest.digest],
+      ["v2", undefined],
+    ],
+  );
+});
+
 test("a latest stable release without a digest fails without writing", async (t) => {
   const server = await upstream(t);
   seed(server.releases);

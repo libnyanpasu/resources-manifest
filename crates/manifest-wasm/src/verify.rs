@@ -19,6 +19,15 @@ pub fn check_policy(
     manifest_core::check_policy(kind, &policy).map_err(core_error)
 }
 
+/// Checks the algorithm of the final checksum, independent of provenance.
+#[wasm_bindgen(js_name = checkAlgorithm)]
+pub fn check_algorithm(
+    #[wasm_bindgen(unchecked_param_type = "ChecksumAlgorithm")] algorithm: JsValue,
+) -> Result<(), JsValue> {
+    let algorithm = decode(&algorithm, "arg.algorithm")?;
+    manifest_core::check_algorithm(algorithm).map_err(core_error)
+}
+
 /// Compares the expected digest with a host-computed one by exact string
 /// equality.
 #[wasm_bindgen(js_name = compareDigest)]
