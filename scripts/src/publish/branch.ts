@@ -25,7 +25,7 @@ function checkNames(names: string[], files: Filename[]) {
   }
 }
 
-function checkSize(name: Filename, size: number) {
+export function checkSize(name: Filename, size: number) {
   if (!Number.isSafeInteger(size) || size <= 0 || size > LIMITS[name]) {
     throw new Error("invalid size for " + name);
   }

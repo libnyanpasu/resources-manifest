@@ -9,6 +9,7 @@ there is no separate scripts workspace package.
 | `pnpm run build:wasm`        | Checks the wasm-bindgen CLI version against Cargo.lock, builds the locked release wasm target, and generates runtime glue. |
 | `pnpm run build:publisher`   | Bundle the publisher and pinned wasm for clean signing and pushing jobs.                                                   |
 | `pnpm run generate:manifest` | Capture the production template as unsigned data in target/candidate.                                                      |
+| `pnpm run build:site`        | Build the viewer and package it with the latest verified manifest branch, when present.                                    |
 | `pnpm run build:viewer`      | Builds wasm, then the manifest viewer into `packages/manifest-viewer/dist/`.                                               |
 | `pnpm run dev:viewer`        | Builds wasm, then serves the manifest viewer with hot reload at `http://localhost:4321/resources-manifest/`.               |
 | `pnpm run generate:schema`   | Runs the Rust schema generator and formats metadata types, version constants, schemas, and runtime types.                  |

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { latest, readDirectory, readTree, stage, SIGNATURE } from "./branch.ts";
+import { probeSite } from "./site.ts";
 import { signCandidate, verifyBundle, sameRelease } from "./verify.ts";
 
 function push(directory: string, publicKey: string) {
@@ -80,5 +81,21 @@ if (import.meta.main) {
     writeFileSync(join(directory, SIGNATURE), signature, { flag: "wx" });
   } else if (operation === "push") {
     push(directory, publicKey);
+  } else if (operation === "probe") {
+    const site = new URL(directory);
+    if (site.protocol !== "https:")
+      throw new Error("expected an HTTPS deployment");
+    if (!site.pathname.endsWith("/")) site.pathname += "/";
+    const digest = await probeSite(
+      site,
+      process.env.EXPECTED_HASHES ?? "",
+      publicKey,
+    );
+    console.log(
+      "Verified deployment of " +
+        process.env.MANIFEST_SOURCE +
+        " SHA-256 " +
+        digest,
+    );
   } else throw new Error("unknown publisher operation");
 }

@@ -1,81 +1,101 @@
-# Builds the manifest viewer and deploys it to GitHub Pages.
 name: Pages
 
 on:
   push:
     branches: [main]
     paths:
+      - ".github/actions/setup/**"
       - ".github/workflows/pages.yml"
-      - "Cargo.lock"
-      - "Cargo.toml"
+      - "Cargo.*"
       - "crates/**"
       - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
+      - "pnpm*.yaml"
+      - "packages/manifest-generator/**"
       - "packages/manifest-metadata/**"
       - "packages/manifest-runtime/**"
       - "packages/manifest-viewer/**"
+      - "scripts/src/publish/**"
       - "scripts/src/wasm/**"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
+# Resolve the branch after acquiring the same lock on all entry points.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: "1.95.0"
+      CARGO_INCREMENTAL: "0"
+    outputs:
+      source: ${{ steps.site.outputs.source }}
+      hashes: ${{ steps.site.outputs.hashes }}
+      tools: ${{ steps.tool.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          toolchain: "1.95.0"
-          targets: wasm32-unknown-unknown
-
-      - uses: Swatinem/rust-cache@v2
-
-      # build:wasm requires the CLI version locked in Cargo.lock.
-      - id: wasm-bindgen
-        run: |
-          version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/"/, "", $3); print $3 }' Cargo.lock)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - uses: taiki-e/install-action@v2
+          persist-credentials: false
+          ref: main
+      - uses: ./.github/actions/setup
+      - id: site
+        run: pnpm run build:site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
+          name: github-pages
+          path: target/artifact.tar
+          if-no-files-found: error
+          retention-days: 1
+      - if: steps.site.outputs.source != ''
+        run: pnpm run build:publisher
+      - id: tool
+        if: steps.site.outputs.source != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - run: pnpm run build:viewer
-        env:
-          RUSTUP_TOOLCHAIN: "1.95.0"
-
-      - uses: actions/configure-pages@v6
-
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: packages/manifest-viewer/dist
+          name: site-verifier-${{ github.run_attempt }}
+          path: target/publisher
+          if-no-files-found: error
+          retention-days: 1
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    needs: [build, deploy]
+    if: needs.build.outputs.source != ''
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.16.0"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.tools }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: tools
+      - run: node tools/bin/publisher.mjs probe "$PAGE_URL"
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.url }}
+          EXPECTED_HASHES: ${{ needs.build.outputs.hashes }}
+          MANIFEST_SOURCE: ${{ needs.build.outputs.source }}

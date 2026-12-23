@@ -35,7 +35,10 @@
       () => {
         ready = true;
         const url = new URLSearchParams(location.search).get("url");
-        if (url) void openUrl(url);
+        // Without ?url=, the manifest published at the root of this site
+        // (design §9.11); the page URL ends with the site's base directory.
+        const published = new URL("resources.json", document.baseURI).href;
+        void openUrl(url ?? published, { optional: url === null });
       },
       (error: unknown) => {
         fatal = `Cannot load the manifest core: ${String(error)}`;
@@ -83,7 +86,14 @@
     rememberUrl(null);
   }
 
-  async function openUrl(url: string): Promise<void> {
+  /**
+   * Loads a manifest by URL. An optional load, of the published manifest,
+   * leaves the page empty when it cannot be fetched and keeps `?url=` unset.
+   */
+  async function openUrl(
+    url: string,
+    { optional = false }: { optional?: boolean } = {},
+  ): Promise<void> {
     const ticket = startLoad();
     busy = true;
     let result: Loaded;
@@ -112,8 +122,17 @@
       return;
     }
     busy = false;
+    // A site without a published manifest is not an error; a published
+    // manifest that fails to load or validate still shows why.
+    if (
+      optional &&
+      !result.ok &&
+      result.errors[0]?.code === "viewer.fetch_failed"
+    ) {
+      return;
+    }
     apply(url, result);
-    rememberUrl(url);
+    rememberUrl(optional ? null : url);
   }
 
   function reveal(key: string): void {

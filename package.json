@@ -8,6 +8,7 @@
     "build:wasm": "node scripts/src/wasm/build-wasm.ts",
     "build:publisher": "pnpm run build:wasm && node scripts/src/publish/build.ts",
     "generate:manifest": "pnpm run build:wasm && node packages/manifest-generator/main.ts --config packages/manifest-generator/manifest.config.ts --out target/candidate",
+    "build:site": "pnpm run build:viewer && node scripts/src/publish/package-site.ts",
     "build:viewer": "pnpm run build:wasm && pnpm --filter @manifest/viewer run build",
     "dev:viewer": "pnpm run build:wasm && pnpm --filter @manifest/viewer run dev",
     "generate:schema": "cargo run -p manifest-schema-generator && prettier --write packages/manifest-metadata/src/types.ts packages/manifest-metadata/src/version.ts packages/manifest-metadata/schema packages/manifest-runtime/src/types.ts",
