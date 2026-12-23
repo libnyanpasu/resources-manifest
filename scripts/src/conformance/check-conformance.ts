@@ -73,7 +73,15 @@ try {
   );
   run(
     "cargo",
-    ["test", "-p", "manifest-signature", "--test", "conformance"],
+    [
+      "test",
+      "-p",
+      "manifest-signature",
+      "--features",
+      "signing",
+      "--test",
+      "conformance",
+    ],
     rustList,
   );
   run(

@@ -17,6 +17,7 @@ base64 = "0.22"
 ct-codecs = "1.1"
 indexmap = { version = "2", features = ["serde"] }
 minisign = "0.10.0"
+minisign-verify = "0.3.2"
 percent-encoding = "2.3"
 regex = "1"
 tl = "0.7.8"

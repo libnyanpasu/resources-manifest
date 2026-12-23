@@ -1,4 +1,4 @@
-//! Signing and verification of published manifest bytes (design §9.1).
+//! Verification and optional signing (feature `signing`) of published manifest bytes (design §9.1).
 //!
 //! The signature covers the raw bytes of a published manifest file and is
 //! published beside it as a detached signature. Callers choose an algorithm
@@ -8,17 +8,22 @@
 
 use std::error::Error as StdError;
 use std::fmt;
+#[cfg(feature = "signing")]
 use std::io::Cursor;
 
 use ct_codecs::{Base64, Decoder as _};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snafu::{IntoError as _, ResultExt as _, Snafu};
+#[cfg(feature = "signing")]
+use snafu::IntoError as _;
+use snafu::{ResultExt as _, Snafu};
 use specta::Type;
 
+#[cfg(feature = "signing")]
 /// Comments written into every signature. The trusted comment is covered by
 /// the signature; neither carries information a verifier relies on.
 const TRUSTED_COMMENT: &str = "resources manifest";
+#[cfg(feature = "signing")]
 const UNTRUSTED_COMMENT: &str = "signature from manifest-signature";
 
 /// A signature scheme. Each key and signature remembers its algorithm.
@@ -42,7 +47,8 @@ impl SignatureAlgorithm {
 /// A public key trusted to verify signatures.
 #[derive(Debug, Clone)]
 pub struct PublicKey {
-    inner: minisign::PublicKey,
+    inner: minisign_verify::PublicKey,
+    id: [u8; 8],
 }
 
 impl PublicKey {
@@ -56,14 +62,12 @@ impl PublicKey {
         match algorithm {
             SignatureAlgorithm::Minisign => {
                 let text = text.trim();
-                let parsed = if text.lines().count() == 1 {
-                    minisign::PublicKey::from_base64(text)
-                } else {
-                    minisign::PublicKeyBox::from_string(text)
-                        .and_then(minisign::PublicKeyBox::into_public_key)
-                };
-                let inner = parsed.boxed().context(ParsePublicKeySnafu)?;
-                Ok(Self { inner })
+                let line = text.lines().nth(1).unwrap_or(text);
+                let inner = minisign_verify::PublicKey::from_base64(line)
+                    .boxed()
+                    .context(ParsePublicKeySnafu)?;
+                let id = key_id(line).context(ParsePublicKeySnafu)?;
+                Ok(Self { inner, id })
             }
         }
     }
@@ -74,17 +78,20 @@ impl PublicKey {
     }
 }
 
+#[cfg(feature = "signing")]
 /// A secret key, decrypted and ready to sign.
 pub struct SecretKey {
     inner: minisign::SecretKey,
 }
 
+#[cfg(feature = "signing")]
 impl fmt::Debug for SecretKey {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.debug_struct("SecretKey").finish_non_exhaustive()
     }
 }
 
+#[cfg(feature = "signing")]
 impl SecretKey {
     /// Parses a secret key: for minisign, the contents of a `.key` file. An
     /// encrypted key needs its passphrase; an unencrypted key takes none. The
@@ -146,7 +153,9 @@ impl SecretKey {
 /// A detached signature.
 #[derive(Clone)]
 pub struct Signature {
-    inner: minisign::SignatureBox,
+    inner: minisign_verify::Signature,
+    id: [u8; 8],
+    text: String,
 }
 
 impl fmt::Debug for Signature {
@@ -167,10 +176,16 @@ impl Signature {
     pub fn parse(algorithm: SignatureAlgorithm, text: &str) -> Result<Self, SignatureError> {
         match algorithm {
             SignatureAlgorithm::Minisign => {
-                let inner = minisign::SignatureBox::from_string(text)
+                let inner = minisign_verify::Signature::decode(text)
                     .boxed()
                     .context(ParseSignatureSnafu)?;
-                Ok(Self { inner })
+                let line = text.lines().nth(1).unwrap_or_default();
+                let id = key_id(line).context(ParseSignatureSnafu)?;
+                Ok(Self {
+                    inner,
+                    id,
+                    text: text.to_owned(),
+                })
             }
         }
     }
@@ -183,10 +198,11 @@ impl Signature {
     /// The signature in its algorithm's text format, ready to publish.
     #[must_use]
     pub fn to_text(&self) -> String {
-        self.inner.to_string()
+        self.text.clone()
     }
 }
 
+#[cfg(feature = "signing")]
 /// Signs `message`. Signatures are randomized: signing the same message twice
 /// gives different signatures that both verify.
 ///
@@ -203,7 +219,7 @@ pub fn sign(key: &SecretKey, message: &[u8]) -> Result<Signature, SignatureError
     )
     .boxed()
     .context(SignSnafu)?;
-    Ok(Signature { inner })
+    Signature::parse(key.algorithm(), &inner.to_string())
 }
 
 /// Verifies `signature` over `message` against the trusted keys. It succeeds
@@ -224,39 +240,32 @@ pub fn verify_sign(
     if trusted.is_empty() {
         return NoTrustedKeysSnafu.fail();
     }
-    let key_id = signature.inner.keynum();
-    let candidates: Vec<_> = trusted
-        .iter()
-        .filter(|key| key.inner.keynum() == key_id)
-        .collect();
-    let key_id = format_key_id(key_id);
-    if candidates.is_empty() {
-        return FindTrustedKeySnafu { key_id }.fail();
+    let mut matched = false;
+    for key in trusted.iter().filter(|key| key.id == signature.id) {
+        matched = true;
+        if key.inner.verify(message, &signature.inner, false).is_ok() {
+            return Ok(());
+        }
     }
-    let verified = candidates.into_iter().any(|key| {
-        minisign::verify(
-            &key.inner,
-            &signature.inner,
-            Cursor::new(message),
-            true,
-            false,
-            false,
-        )
-        .is_ok()
-    });
-    if verified {
-        Ok(())
-    } else {
+    let key_id = format!("{:016X}", u64::from_le_bytes(signature.id));
+    if matched {
         VerifySignatureSnafu { key_id }.fail()
+    } else {
+        FindTrustedKeySnafu { key_id }.fail()
     }
 }
 
-/// A key ID as minisign prints it: the little-endian number in uppercase hex.
-fn format_key_id(key_id: &[u8]) -> String {
-    let bytes: [u8; 8] = key_id.try_into().expect("minisign key IDs have 8 bytes");
-    format!("{:016X}", u64::from_le_bytes(bytes))
+// The verifier checks IDs internally but does not expose them for diagnostics.
+// Keep the original Ed25519 format boundary even if it gains other schemes.
+fn key_id(line: &str) -> Result<[u8; 8], BoxedError> {
+    let bytes = Base64::decode_to_vec(line, None).map_err(|_| "invalid minisign encoding")?;
+    match bytes.as_slice() {
+        [b'E', b'd' | b'D', rest @ ..] if rest.len() >= 8 => Ok(rest[..8].try_into()?),
+        _ => Err("invalid minisign header".into()),
+    }
 }
 
+#[cfg(feature = "signing")]
 fn malformed() -> BoxedError {
     "malformed secret key".into()
 }

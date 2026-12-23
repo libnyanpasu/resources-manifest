@@ -4,9 +4,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use manifest_signature::{
-    PublicKey, SecretKey, Signature, SignatureAlgorithm, SignatureError, sign, verify_sign,
-};
+use manifest_signature::{PublicKey, Signature, SignatureAlgorithm, SignatureError, verify_sign};
+#[cfg(feature = "signing")]
+use manifest_signature::{SecretKey, sign};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -94,6 +94,7 @@ fn verify(input: &Value) -> Result<(), Value> {
     verify_sign(&trusted, &message, &signature).map_err(|error| error_value(&error, error.path()))
 }
 
+#[cfg(feature = "signing")]
 fn sign_and_check(input: &Value) -> Result<(), Value> {
     let algorithm = algorithm(input);
     let passphrase = input["passphrase"].as_str();
@@ -124,6 +125,7 @@ fn verify_cases() {
     run("verify.json", verify);
 }
 
+#[cfg(feature = "signing")]
 #[test]
 fn sign_cases() {
     run("sign.json", sign_and_check);
