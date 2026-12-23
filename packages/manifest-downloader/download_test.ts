@@ -179,6 +179,7 @@ async function fixture(t: TestContext, remote = false) {
   ];
   return {
     base,
+    server,
     out,
     manifest,
     version,
@@ -308,6 +309,22 @@ test("environment proxy routes requests and NO_PROXY bypasses it", async (t) => 
       const proxy = await fixture(t);
       const target = `${origin.base}/version.txt`;
       proxy.routes[target] = { body: "proxied" };
+      // Node 24 tunnels HTTP through CONNECT. Answer that request locally,
+      // without opening a connection to the origin or forwarding any data.
+      proxy.server.on("connect", (request, socket) => {
+        assert.equal(request.url, new URL(origin.base).host);
+        socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+        let headers = "";
+        socket.on("data", (data: Buffer) => {
+          headers += data.toString();
+          if (!headers.includes("\r\n\r\n")) return;
+          assert.match(headers, /^GET \/version\.txt HTTP\/1\.1/);
+          proxy.requests.push(target);
+          socket.end(
+            "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 7\r\n\r\nproxied",
+          );
+        });
+      });
       const env = Object.fromEntries(
         Object.entries(process.env).filter(
           ([name]) =>

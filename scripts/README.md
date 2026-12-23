@@ -17,9 +17,10 @@ there is no separate scripts workspace package.
 | `pnpm run fmt:check`         | Checks formatting with Prettier.                                                                                           |
 | `pnpm run lint`              | Runs Oxlint.                                                                                                               |
 | `pnpm run typecheck`         | Builds wasm, runs the shared TypeScript configuration with no emit, then the viewer's `svelte-check`.                      |
+| `pnpm run test:publish`      | Exercises branch staging against a local bare repository.                                                                  |
 | `pnpm run test`              | Builds wasm and runs `packages/*/*_test.ts` with Node's test runner, including runtime conformance.                        |
 
-Source lives under `src/wasm/`, `src/conformance/`, and `src/generate/`.
+Source lives under `src/wasm/`, `src/conformance/`, `src/generate/`, and `src/publish/`.
 `src/shared/repo-paths.ts` owns source-relative repository path resolution.
 See [Repository scripts](../docs/development/scripts.md) for organization and
 verification rules and [Testing and review](../docs/development/testing.md) for
