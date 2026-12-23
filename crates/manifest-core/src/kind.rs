@@ -7,9 +7,22 @@ use specta::Type;
 
 use crate::{ResolveError, ValidatedManifest};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    Type,
+    strum::Display,
+    strum::IntoStaticStr,
+)]
 #[non_exhaustive]
 #[serde(rename_all = "snake_case")]
+#[strum(serialize_all = "snake_case")]
 pub enum ChecksumKind {
     Authoritative,
     Parsed,
@@ -20,18 +33,7 @@ pub enum ChecksumKind {
 impl ChecksumKind {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Authoritative => "authoritative",
-            Self::Parsed => "parsed",
-            Self::Snapshot => "snapshot",
-            Self::None => "none",
-        }
-    }
-}
-
-impl std::fmt::Display for ChecksumKind {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
+        self.into()
     }
 }
 

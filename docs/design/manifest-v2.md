@@ -148,7 +148,21 @@ order-independent. Tag IDs in `tag_key` are sorted by Unicode code point, not by
 locale. The UI uses `tag.id` and the resource key as translation keys, with
 `name` only as a fallback.
 
-Tag IDs match `^[A-Za-z0-9][A-Za-z0-9._:-]*$`; variant IDs match
+Every resource declares a `category`, a namespace consumers filter resources by,
+such as `core`, `wintun`, or `geodata`. It does not take part in resource identity:
+resource keys stay unique across categories, and moving a resource to another
+category does not rename it. Category IDs use the tag ID syntax, and a UI uses
+the category ID as a translation key.
+
+```json
+{
+  "resources": {
+    "mihomo": { "name": "Mihomo", "category": "core" }
+  }
+}
+```
+
+Tag and category IDs match `^[A-Za-z0-9][A-Za-z0-9._:-]*$`; variant IDs match
 `^[A-Za-z0-9][A-Za-z0-9._:+-]*$`. IDs are case-sensitive and are never trimmed.
 The `+` separator is reserved in tag IDs. Catalog tag IDs are unique per resource,
 variant tag IDs are unique within each variant, and variant IDs are unique per
@@ -646,8 +660,8 @@ header name. For `parser.group_out_of_range`, `groups` includes group 0.
 compile also rejects invalid templates and generated release data. Each item
 identifies its checking boundary:
 
-- a tag or variant ID is invalid or duplicated (`+` is reserved as the tag-key
-  separator) — `validate_manifest`;
+- a category ID is invalid, or a tag or variant ID is invalid or duplicated
+  (`+` is reserved as the tag-key separator) — `validate_manifest`;
 - a `tag_key` differs from the canonical concatenation of sorted tag IDs —
   `validate_manifest`;
 - two variants have the same exact tag combination — `validate_manifest`;
@@ -693,6 +707,11 @@ produce byte-identical output.
   prerelease). Each artifact binds to one: a `static` artifact to a history
   source, a `remote` artifact to a tag source. Templates carry no history,
   fallback or checksum, and reject unknown fields.
+- **Platform-independent artifacts.** Besides platform keys, a template
+  variant's `artifacts` accepts `any`: every supported platform without its
+  own entry. Compilation expands it, rendering each platform as usual, so the
+  compiled manifest only has platform keys and hosts select, plan and verify
+  as before. Template error paths keep the authored key (`artifacts.any`).
 - **Snapshot.** The generator records what it captured from the repository
   named by the resource's `source.owner` and `source.repo`: each release's ID,
   tag, API URL, publication time and assets (ID, name, digest, update time),

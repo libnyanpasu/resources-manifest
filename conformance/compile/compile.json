@@ -28,6 +28,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -235,6 +236,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -395,6 +397,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -602,6 +605,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -750,6 +754,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -956,6 +961,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -1083,6 +1089,260 @@
     }
   },
   {
+    "name": "compile.any_platform",
+    "input": {
+      "template": {
+        "manifest_version": "2.0",
+        "registries": {
+          "release": {
+            "name": "Releases",
+            "url_template": "https://origin.test/{owner}/{repo}/download/{release}/{artifact}"
+          }
+        },
+        "resources": {
+          "data": {
+            "name": "Data",
+            "category": "geodata",
+            "registry": "release",
+            "source": {
+              "owner": "o",
+              "repo": "r"
+            },
+            "tags": {},
+            "releases": {
+              "stable": {
+                "type": "history",
+                "limit": 2
+              }
+            },
+            "variants": [
+              {
+                "id": "latest",
+                "name": "Latest",
+                "tags": [],
+                "source": {
+                  "release": "{version}"
+                },
+                "artifacts": {
+                  "any": {
+                    "artifact": "data-{version}.dat",
+                    "version": {
+                      "type": "static",
+                      "releases": "stable"
+                    }
+                  },
+                  "windows-x86_64": {
+                    "artifact": "data-{version}-win.dat",
+                    "version": {
+                      "type": "static",
+                      "releases": "stable"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "snapshot": {
+        "observed_at": "2026-11-09T11:59:00Z",
+        "resources": {
+          "data": {
+            "stable": {
+              "type": "history",
+              "releases": [
+                {
+                  "id": "20",
+                  "tag": "v2",
+                  "url": "https://api.test/repos/o/r/releases/20",
+                  "published_at": "2026-11-02T00:00:00Z",
+                  "assets": [
+                    {
+                      "id": "201",
+                      "name": "data-v2.dat",
+                      "digest": "sha256:2121212121212121212121212121212121212121212121212121212121212121",
+                      "updated_at": "2026-11-02T00:01:00Z"
+                    },
+                    {
+                      "id": "202",
+                      "name": "data-v2-win.dat",
+                      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                      "updated_at": "2026-11-02T00:01:00Z"
+                    }
+                  ]
+                },
+                {
+                  "id": "10",
+                  "tag": "v1",
+                  "url": "https://api.test/repos/o/r/releases/10",
+                  "assets": [
+                    {
+                      "id": "101",
+                      "name": "data-v1.dat",
+                      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                      "updated_at": "2026-11-02T00:01:00Z"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "now": "2026-11-09T12:00:00Z"
+    },
+    "expect": {
+      "ok": {
+        "manifest_version": "2.0",
+        "registries": {
+          "release": {
+            "name": "Releases",
+            "url_template": "https://origin.test/{owner}/{repo}/download/{release}/{artifact}"
+          }
+        },
+        "mirrors": {},
+        "resources": {
+          "data": {
+            "name": "Data",
+            "category": "geodata",
+            "registry": "release",
+            "source": {
+              "owner": "o",
+              "repo": "r"
+            },
+            "tags": [],
+            "default_variants": {
+              "windows-x86_64": "latest",
+              "windows-arm64": "latest",
+              "linux-aarch64": "latest",
+              "linux-amd64": "latest",
+              "darwin-arm64": "latest",
+              "darwin-x64": "latest"
+            },
+            "variants": [
+              {
+                "id": "latest",
+                "tag_key": "",
+                "name": "Latest",
+                "tags": [],
+                "source": {
+                  "release": "{version}"
+                },
+                "artifacts": {
+                  "windows-x86_64": {
+                    "artifact": "data-{version}-win.dat",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                          "published_at": "2026-11-02T00:00:00Z"
+                        }
+                      ]
+                    }
+                  },
+                  "windows-arm64": {
+                    "artifact": "data-{version}.dat",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:2121212121212121212121212121212121212121212121212121212121212121",
+                          "published_at": "2026-11-02T00:00:00Z"
+                        },
+                        {
+                          "version": "v1",
+                          "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                        }
+                      ]
+                    }
+                  },
+                  "linux-aarch64": {
+                    "artifact": "data-{version}.dat",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:2121212121212121212121212121212121212121212121212121212121212121",
+                          "published_at": "2026-11-02T00:00:00Z"
+                        },
+                        {
+                          "version": "v1",
+                          "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                        }
+                      ]
+                    }
+                  },
+                  "linux-amd64": {
+                    "artifact": "data-{version}.dat",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:2121212121212121212121212121212121212121212121212121212121212121",
+                          "published_at": "2026-11-02T00:00:00Z"
+                        },
+                        {
+                          "version": "v1",
+                          "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                        }
+                      ]
+                    }
+                  },
+                  "darwin-arm64": {
+                    "artifact": "data-{version}.dat",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:2121212121212121212121212121212121212121212121212121212121212121",
+                          "published_at": "2026-11-02T00:00:00Z"
+                        },
+                        {
+                          "version": "v1",
+                          "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                        }
+                      ]
+                    }
+                  },
+                  "darwin-x64": {
+                    "artifact": "data-{version}.dat",
+                    "version": {
+                      "type": "static",
+                      "latest": "v2",
+                      "releases": [
+                        {
+                          "version": "v2",
+                          "checksum": "sha256:2121212121212121212121212121212121212121212121212121212121212121",
+                          "published_at": "2026-11-02T00:00:00Z"
+                        },
+                        {
+                          "version": "v1",
+                          "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "updated_at": "2026-11-09T12:00:00Z"
+      }
+    }
+  },
+  {
     "name": "compile.artifact_missing.latest",
     "input": {
       "template": {
@@ -1111,6 +1371,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -1325,6 +1586,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -1511,6 +1773,114 @@
     }
   },
   {
+    "name": "compile.artifact_missing.any",
+    "input": {
+      "template": {
+        "manifest_version": "2.0",
+        "registries": {
+          "release": {
+            "name": "Releases",
+            "url_template": "https://origin.test/{owner}/{repo}/download/{release}/{artifact}"
+          }
+        },
+        "resources": {
+          "data": {
+            "name": "Data",
+            "category": "geodata",
+            "registry": "release",
+            "source": {
+              "owner": "o",
+              "repo": "r"
+            },
+            "tags": {},
+            "releases": {
+              "stable": {
+                "type": "history",
+                "limit": 2
+              }
+            },
+            "variants": [
+              {
+                "id": "latest",
+                "name": "Latest",
+                "tags": [],
+                "source": {
+                  "release": "{version}"
+                },
+                "artifacts": {
+                  "any": {
+                    "artifact": "data-{version}.dat",
+                    "version": {
+                      "type": "static",
+                      "releases": "stable"
+                    }
+                  },
+                  "windows-x86_64": {
+                    "artifact": "data-{version}-win.dat",
+                    "version": {
+                      "type": "static",
+                      "releases": "stable"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "snapshot": {
+        "observed_at": "2026-11-09T11:59:00Z",
+        "resources": {
+          "data": {
+            "stable": {
+              "type": "history",
+              "releases": [
+                {
+                  "id": "20",
+                  "tag": "v2",
+                  "url": "https://api.test/repos/o/r/releases/20",
+                  "published_at": "2026-11-02T00:00:00Z",
+                  "assets": [
+                    {
+                      "id": "202",
+                      "name": "data-v2-win.dat",
+                      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                      "updated_at": "2026-11-02T00:01:00Z"
+                    }
+                  ]
+                },
+                {
+                  "id": "10",
+                  "tag": "v1",
+                  "url": "https://api.test/repos/o/r/releases/10",
+                  "assets": [
+                    {
+                      "id": "101",
+                      "name": "data-v1.dat",
+                      "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                      "updated_at": "2026-11-02T00:01:00Z"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "now": "2026-11-09T12:00:00Z"
+    },
+    "expect": {
+      "error": {
+        "code": "compile.artifact_missing",
+        "path": "template.resources.data.variants[0].artifacts.any",
+        "fields": {
+          "release": "v2",
+          "artifact": "data-v2.dat"
+        }
+      }
+    }
+  },
+  {
     "name": "compile.release_source.unknown",
     "input": {
       "template": {
@@ -1539,6 +1909,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -1759,6 +2130,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -1979,6 +2351,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -2175,6 +2548,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -2375,6 +2749,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -2539,6 +2914,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -2758,6 +3134,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -2976,6 +3353,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -3195,6 +3573,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -3416,6 +3795,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -3635,6 +4015,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",
@@ -3854,6 +4235,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "release",
             "source": {
               "owner": "o",

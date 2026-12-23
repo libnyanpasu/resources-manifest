@@ -20,7 +20,7 @@ import type {
   ResourceArtifactVersionTemplate,
   ResourceManifest,
 } from "@manifest/metadata";
-import { ManifestRuntimeError } from "@manifest/runtime";
+import { ManifestRuntimeError, sign } from "@manifest/runtime";
 import { BODY_LIMIT, HEADER_VALUE_LIMIT, readResponse } from "./http.ts";
 import { run, type RunDependencies } from "./main.ts";
 
@@ -147,6 +147,7 @@ async function fixture(t: TestContext, remote = false) {
     resources: {
       sample: {
         name: "Sample",
+        category: "core",
         registry: "main",
         tags: [],
         default_variants: { "linux-amd64": "stable" },
@@ -173,6 +174,8 @@ async function fixture(t: TestContext, remote = false) {
     "linux-amd64",
     "--out",
     out,
+    // Signed runs remove this and pass --public-key.
+    "--allow-unsigned",
   ];
   return {
     base,
@@ -424,7 +427,8 @@ test("rename failure preserves an existing destination directory and removes tem
 });
 
 test("throwing policy log callbacks preserve existing files and leave no temporary files", async (t) => {
-  for (const throwAt of [1, 2, 3, 4]) {
+  // The first log warns that the manifest signature is not verified.
+  for (const throwAt of [1, 2, 3, 4, 5]) {
     const f = await fixture(t, true);
     await writeFile(join(f.out, "pkg-v1.zip"), "existing artifact");
     await writeFile(join(f.out, "existing.txt"), "keep");
@@ -439,7 +443,7 @@ test("throwing policy log callbacks preserve existing files and leave no tempora
       (error) => error === failure,
     );
     assert.equal(calls, throwAt);
-    assert.deepEqual(f.requests, throwAt > 2 ? ["/version.txt"] : []);
+    assert.deepEqual(f.requests, throwAt > 3 ? ["/version.txt"] : []);
     assert.deepEqual((await readdir(f.out)).sort(), [
       "existing.txt",
       "pkg-v1.zip",
@@ -825,7 +829,7 @@ test("snapshot opt-in cannot use a fallback digest for a newer version", async (
     rejectsWith("resolve.snapshot_unavailable"),
   );
   assert.deepEqual(f.requests, ["/version.txt"]);
-  assert.match(f.logs[0], /version=unresolved kind=snapshot policy=accept/);
+  assert.match(f.logs[1], /version=unresolved kind=snapshot policy=accept/);
   assert.ok(!f.logs.some((line) => line.includes("version=v2")));
   assert.deepEqual(await readdir(f.out), []);
 });
@@ -969,6 +973,123 @@ test("invalid URLs never leak credentials through API or CLI diagnostics", async
   );
   assert.deepEqual(f.requests, ["/redirect-credentials"]);
   assert.deepEqual(await readdir(f.out), []);
+});
+
+/** Conformance keys A and B (conformance/README.md); B is unencrypted. */
+const keys = fileURLToPath(
+  new URL("../../conformance/fixtures/signature/", import.meta.url),
+);
+async function publicKey(name: "a" | "b"): Promise<string> {
+  const text = await readFile(join(keys, `${name}.pub`), "utf8");
+  return text.trim().split("\n")[1]!;
+}
+
+/** Signs the bytes `f.run` will write, as minisign signs a published file. */
+async function signManifest(
+  f: Awaited<ReturnType<typeof fixture>>,
+): Promise<string> {
+  return sign(
+    "minisign",
+    await readFile(join(keys, "b.key"), "utf8"),
+    null,
+    new TextEncoder().encode(JSON.stringify(f.manifest)),
+  );
+}
+
+async function signedFixture(t: TestContext) {
+  const f = await fixture(t);
+  f.argv.splice(f.argv.indexOf("--allow-unsigned"), 1);
+  return f;
+}
+
+test("a signed manifest is verified before it is decoded", async (t) => {
+  const f = await signedFixture(t);
+  await writeFile(`${f.argv[1]}.minisig`, await signManifest(f));
+  const b = await publicKey("b");
+
+  await f.run(["--public-key", b]);
+  assert.deepEqual(await readdir(f.out), ["pkg-v1.zip"]);
+  assert.ok(!f.logs.some((line) => line.includes("signature")));
+  // During a rotation either trusted key may have signed.
+  await f.run(["--public-key", await publicKey("a"), "--public-key", b]);
+});
+
+test("unverifiable manifests fail before any request or output", async (t) => {
+  const f = await signedFixture(t);
+  const signature = `${f.argv[1]}.minisig`;
+  const b = await publicKey("b");
+
+  await assert.rejects(
+    f.run(["--public-key", b]),
+    (error: NodeJS.ErrnoException) => error.code === "ENOENT",
+  );
+  await writeFile(signature, await signManifest(f));
+  await assert.rejects(
+    f.run(["--public-key", await publicKey("a")]),
+    rejectsWith("signature.untrusted_key", "arg.signature"),
+  );
+  f.manifest.resources.sample!.name = "Tampered";
+  await assert.rejects(
+    f.run(["--public-key", b]),
+    rejectsWith("signature.verification_failed", "arg.signature"),
+  );
+  await assert.rejects(
+    f.run(["--public-key", "not a key"]),
+    rejectsWith("signature.invalid_public_key", "arg.trusted[0]"),
+  );
+  assert.deepEqual(f.requests, []);
+  assert.deepEqual(await readdir(f.out), []);
+});
+
+test("a remote manifest's signature is read beside it unless --signature names it", async (t) => {
+  const f = await signedFixture(t);
+  const signature = await signManifest(f);
+  f.routes["/manifest.json"] = { body: JSON.stringify(f.manifest) };
+  f.routes["/manifest.json.minisig"] = { body: signature };
+  f.routes["/elsewhere.minisig"] = { body: signature };
+  f.argv[1] = `${f.base}/manifest.json`;
+  const b = await publicKey("b");
+
+  await f.run(["--public-key", b]);
+  assert.deepEqual(f.requests, [
+    "/manifest.json",
+    "/manifest.json.minisig",
+    "/pkg-v1.zip",
+  ]);
+  f.requests.length = 0;
+  await rm(join(f.out, "pkg-v1.zip"));
+  await f.run([
+    "--public-key",
+    b,
+    "--signature",
+    `${f.base}/elsewhere.minisig`,
+  ]);
+  assert.deepEqual(f.requests, [
+    "/manifest.json",
+    "/elsewhere.minisig",
+    "/pkg-v1.zip",
+  ]);
+  f.routes["/manifest.json.minisig"] = { status: 404 };
+  await assert.rejects(
+    f.run(["--public-key", b]),
+    rejectsWith("http.status", "http.signature"),
+  );
+});
+
+test("verification needs trusted keys or an explicit --allow-unsigned", async (t) => {
+  const f = await signedFixture(t);
+  await assert.rejects(f.run(), rejectsWith("cli.invalid_args", "arg.argv"));
+  await assert.rejects(
+    f.run(["--public-key", await publicKey("b"), "--allow-unsigned"]),
+    rejectsWith("cli.invalid_args", "arg.argv"),
+  );
+  assert.deepEqual(f.requests, []);
+
+  await f.run(["--allow-unsigned"]);
+  assert.equal(
+    f.logs[0],
+    "WARN manifest signature not verified because --allow-unsigned was set",
+  );
 });
 
 test("variant and tags are mutually exclusive before requests or output", async (t) => {

@@ -24,11 +24,12 @@ import {
   planVersion,
   selectVariant,
   validateManifest,
+  verifySign,
 } from "@manifest/runtime";
 import { getJson } from "./http.ts";
-import { generate } from "./main.ts";
+import { generate, run, type ManifestSigning } from "./main.ts";
 import { summarize } from "./summary.ts";
-import { TEMPLATE } from "./template.ts";
+import config from "./manifest.config.ts";
 
 const NOW = new Date("2026-11-09T12:00:00Z");
 const digest = (byte: string) => `sha256:${byte.repeat(32)}`;
@@ -162,6 +163,7 @@ function template(base: string, limit = 2): ResourceManifestTemplate {
     resources: {
       sample: {
         name: "Sample",
+        category: "core",
         registry: "release",
         source: { owner: "o", repo: "r" },
         tags: {
@@ -416,6 +418,291 @@ test("a tag release changing while its version is observed fails without writing
   assert.deepEqual(await readdir(out), []);
 });
 
+test("an alpha artifact for any platform is observed on every platform", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const authored = template(server.base);
+  const alpha = authored.resources.sample!.variants[1]!;
+  alpha.artifacts = {
+    any: {
+      artifact: "pkg-{version}-linux.gz",
+      version: {
+        type: "remote",
+        releases: "alpha",
+        latest: {
+          resource: {
+            registry: "release",
+            artifact: "version-linux-amd64.txt",
+          },
+          parser: { type: "text" },
+        },
+      },
+    },
+  };
+
+  await generate({
+    out,
+    template: authored,
+    api: `${server.base}/api`,
+    now: NOW,
+  });
+  const { manifest } = await written(out);
+
+  const artifacts = manifest.resources.sample!.variants[1]!.artifacts;
+  assert.equal(Object.keys(artifacts).length, 6);
+  for (const artifact of Object.values(artifacts)) {
+    assert.equal(artifact.artifact, "pkg-{version}-linux.gz");
+    assert.deepEqual(
+      artifact.version.type === "remote" && artifact.version.fallback,
+      {
+        version: "alpha-1",
+        checksum: digest("a1"),
+        published_at: "2026-11-09T01:00:00Z",
+      },
+    );
+  }
+});
+
+/** Writes a config file exporting `body` through `defineConfig`. */
+async function writeConfig(
+  directory: string,
+  name: string,
+  body: string,
+): Promise<string> {
+  const file = join(directory, name);
+  await writeFile(
+    file,
+    `import { defineConfig } from "@manifest/generator/config";
+export default defineConfig(${body});
+`,
+  );
+  return file;
+}
+
+test("the command line loads a config and writes to its out directory", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const directory = await output(t);
+  const file = await writeConfig(
+    directory,
+    "manifest.config.ts",
+    JSON.stringify({
+      template: template(server.base),
+      out: "manifest",
+      github: { api: `${server.base}/api` },
+    }),
+  );
+
+  assert.equal(await run(["--config", file], {}, () => {}), true);
+  const { manifest } = await written(join(directory, "manifest"));
+  assert.deepEqual(Object.keys(manifest.resources), ["sample"]);
+
+  // --out overrides the config's directory.
+  const other = await output(t);
+  assert.equal(await run(["-c", file, "-o", other], {}, () => {}), true);
+  assert.deepEqual((await readdir(other)).sort(), [
+    "resources.json",
+    "snapshot.json",
+    "summary.md",
+  ]);
+});
+
+test("invalid configs and arguments fail with their code and path", async (t) => {
+  const directory = await output(t);
+  const template = JSON.stringify({ manifest_version: "2.0" });
+  const fails = async (
+    argv: string[],
+    code: string,
+    path: string,
+  ): Promise<void> => {
+    await assert.rejects(
+      run(argv, {}, () => {}),
+      (error: unknown) =>
+        error instanceof ManifestRuntimeError &&
+        error.code === code &&
+        error.path === path,
+    );
+  };
+
+  const cases: [string, string][] = [
+    ["42", "config"],
+    ["{}", "config.template"],
+    [`{ template: ${template}, out: 1 }`, "config.out"],
+    [`{ template: ${template}, github: [] }`, "config.github"],
+    [`{ template: ${template}, github: { api: 1 } }`, "config.github.api"],
+    [
+      `{ template: ${template}, github: { tokenEnv: 3 } }`,
+      "config.github.tokenEnv",
+    ],
+  ];
+  for (const [index, [body, path]] of cases.entries()) {
+    const file = await writeConfig(directory, `invalid-${index}.ts`, body);
+    await fails(["-c", file, "-o", directory], "config.invalid", path);
+  }
+
+  const noOut = await writeConfig(
+    directory,
+    "no-out.ts",
+    `{ template: ${template} }`,
+  );
+  await fails(["-c", noOut], "cli.invalid_args", "arg.argv");
+  await fails(["-c", noOut, "--bogus"], "cli.invalid_args", "arg.argv");
+  await fails(["-c"], "cli.invalid_args", "arg.argv");
+});
+
+/** Conformance key A, encrypted, and B, unencrypted (conformance/README.md). */
+const keys = fileURLToPath(
+  new URL("../../conformance/fixtures/signature/", import.meta.url),
+);
+const PASSPHRASE = "correct horse battery staple";
+async function signingKey(
+  secret: "a" | "b",
+  trusted: "a" | "b" = secret,
+): Promise<ManifestSigning> {
+  return {
+    algorithm: "minisign",
+    publicKey: await readFile(join(keys, `${trusted}.pub`), "utf8"),
+    secretKey: await readFile(join(keys, `${secret}.key`), "utf8"),
+    passphrase: secret === "a" ? PASSPHRASE : null,
+  };
+}
+
+async function signatureVerifies(out: string): Promise<void> {
+  verifySign(
+    "minisign",
+    [await readFile(join(keys, "a.pub"), "utf8")],
+    await readFile(join(out, "resources.json")),
+    await readFile(join(out, "resources.json.minisig"), "utf8"),
+  );
+}
+
+test("a signed run writes a signature that verifies with the public key", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const options = {
+    out,
+    template: template(server.base),
+    api: `${server.base}/api`,
+    now: NOW,
+    signing: await signingKey("a"),
+  };
+
+  assert.equal(await generate(options), true);
+  await signatureVerifies(out);
+  assert.equal(await generate(options), false);
+});
+
+test("a secret key not paired with the public key fails before any request", async (t) => {
+  const server = await upstream(t);
+  const out = await output(t);
+
+  await assert.rejects(
+    generate({
+      out,
+      template: template(server.base),
+      api: `${server.base}/api`,
+      now: NOW,
+      signing: await signingKey("b", "a"),
+    }),
+    (error: unknown) =>
+      error instanceof ManifestRuntimeError &&
+      error.code === "signature.untrusted_key",
+  );
+  assert.deepEqual(server.requests, []);
+  assert.deepEqual(await readdir(out), []);
+});
+
+test("missing or stale signatures are rewritten; unsigned runs remove them", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const out = await output(t);
+  const unsigned = {
+    out,
+    template: template(server.base),
+    api: `${server.base}/api`,
+    now: NOW,
+  };
+  const signed = { ...unsigned, signing: await signingKey("a") };
+  const signature = join(out, "resources.json.minisig");
+
+  await generate(signed);
+  await rm(signature);
+  assert.equal(await generate(signed), true);
+  await signatureVerifies(out);
+
+  // A signature by another key does not verify with the public key.
+  const other = await readFile(join(keys, "message.json.b.minisig"), "utf8");
+  await writeFile(signature, other);
+  assert.equal(await generate(signed), true);
+  await signatureVerifies(out);
+
+  assert.equal(await generate(unsigned), true);
+  assert.ok(!(await readdir(out)).includes("resources.json.minisig"));
+  assert.equal(await generate(unsigned), false);
+});
+
+test("the command line signs with secrets from the named variables", async (t) => {
+  const server = await upstream(t);
+  seed(server.releases);
+  const directory = await output(t);
+  const publicKey = await readFile(join(keys, "a.pub"), "utf8");
+  const config = (signing: object) =>
+    JSON.stringify({
+      template: template(server.base),
+      out: "manifest",
+      github: { api: `${server.base}/api` },
+      signing,
+    });
+  const signing = {
+    algorithm: "minisign",
+    publicKey,
+    secretKeyEnv: "MANIFEST_KEY",
+    passphraseEnv: "MANIFEST_PASSPHRASE",
+  };
+  const file = await writeConfig(directory, "signed.ts", config(signing));
+  const env = {
+    MANIFEST_KEY: await readFile(join(keys, "a.key"), "utf8"),
+    MANIFEST_PASSPHRASE: PASSPHRASE,
+  };
+
+  assert.equal(await run(["-c", file], env, () => {}), true);
+  await signatureVerifies(join(directory, "manifest"));
+
+  const fails = async (
+    argv: string[],
+    environment: Record<string, string>,
+    code: string,
+    path: string,
+  ) =>
+    assert.rejects(
+      run(argv, environment, () => {}),
+      (error: unknown) =>
+        error instanceof ManifestRuntimeError &&
+        error.code === code &&
+        error.path === path,
+    );
+  await fails(
+    ["-c", file],
+    { MANIFEST_KEY: env.MANIFEST_KEY },
+    "config.missing_env",
+    "env.MANIFEST_PASSPHRASE",
+  );
+  await fails(["-c", file], {}, "config.missing_env", "env.MANIFEST_KEY");
+  const invalid = await writeConfig(
+    directory,
+    "invalid-signing.ts",
+    config({ ...signing, publicKey: 1 }),
+  );
+  await fails(
+    ["-c", invalid],
+    env,
+    "config.invalid",
+    "config.signing.publicKey",
+  );
+});
+
 test("unchanged runs keep every file; incomplete output is rewritten", async (t) => {
   const server = await upstream(t);
   seed(server.releases);
@@ -550,12 +837,17 @@ test("the production template compiles and plans every alpha version", async () 
     observed_at: NOW.toISOString(),
     resources: {},
   };
-  const version = {
+  const version: Record<string, string> = {
     clash_rs: "0.10.11-alpha+sha.bd22442",
     meow: "alpha-3d2d196",
     mihomo: "alpha-478af2a",
+    country_mmdb: "2026-11-10T04",
+    geoip: "2026-11-10T04",
+    geosite: "2026-11-10T04",
   };
-  for (const [resourceId, resource] of Object.entries(TEMPLATE.resources)) {
+  for (const [resourceId, resource] of Object.entries(
+    config.template.resources,
+  )) {
     const artifacts = new Set(
       resource.variants.flatMap((variant) =>
         Object.values(variant.artifacts).map((artifact) => artifact.artifact),
@@ -574,14 +866,22 @@ test("the production template compiles and plans every alpha version", async () 
       url: "https://api.github.com/repos/o/r/releases/1",
       assets: names(tag),
     });
-    const alpha = version[resourceId as keyof typeof version];
-    snapshot.resources[resourceId] = {
-      stable: { type: "history", releases: [release("v1.0.0")] },
-      alpha: { type: "tag", version: alpha, release: release(alpha) },
-    };
+    const observed = version[resourceId]!;
+    snapshot.resources[resourceId] = Object.fromEntries(
+      Object.entries(resource.releases).map(([sourceId, source]) => [
+        sourceId,
+        source.type === "history"
+          ? { type: "history", releases: [release("v1.0.0")] }
+          : { type: "tag", version: observed, release: release(observed) },
+      ]),
+    );
   }
 
-  const manifest = compileManifest(TEMPLATE, snapshot, NOW.toISOString());
+  const manifest = compileManifest(
+    config.template,
+    snapshot,
+    NOW.toISOString(),
+  );
   using validated = validateManifest(manifest);
   // A composite version lists its parts in plan order, then its format.
   assert.ok(
@@ -591,7 +891,11 @@ test("the production template compiles and plans every alpha version", async () 
         "| `alpha` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu-static-crt` | `0.10.11-alpha+sha.bd22442` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |",
       ),
   );
-  const plans = Object.keys(TEMPLATE.resources).map((resourceId) => {
+  const cores = Object.keys(config.template.resources).filter(
+    (resourceId) => config.template.resources[resourceId]!.category === "core",
+  );
+  assert.deepEqual(cores, ["clash_rs", "meow", "mihomo"]);
+  const plans = cores.map((resourceId) => {
     using selected = selectVariant(validated, resourceId, "linux-aarch64", {
       tags: ["channel:alpha"],
     });
@@ -661,8 +965,40 @@ test("the production template compiles and plans every alpha version", async () 
         "channel:alpha windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
         "channel:alpha+cpu:x86-64-v3 windows-x86_64,linux-amd64,darwin-x64",
       ],
+      // Design §9.9: one untagged variant whose `any` artifact covers every
+      // platform.
+      country_mmdb: [
+        " windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
+      ],
+      geoip: [
+        " windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
+      ],
+      geosite: [
+        " windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
+      ],
     },
   );
+
+  // Every platform gets the same geodata file, versioned by the hour the
+  // `latest` release was published.
+  for (const [resourceId, artifact] of [
+    ["country_mmdb", "country.mmdb"],
+    ["geoip", "geoip.dat"],
+    ["geosite", "geosite.dat"],
+  ] as const) {
+    assert.equal(manifest.resources[resourceId]!.category, "geodata");
+    using selected = selectVariant(validated, resourceId, "darwin-arm64", {});
+    assert.equal(selected.value.artifacts["darwin-arm64"]!.artifact, artifact);
+    using plan = planVersion(selected);
+    assert.deepEqual(
+      plan.value.remote!.parts.map((part) => part.request.canonical_url),
+      [
+        "https://api.github.com/repos/MetaCubeX/meta-rules-dat/releases/tags/latest",
+      ],
+    );
+    const body = JSON.stringify({ published_at: "2026-11-10T04:16:11Z" });
+    assert.equal(finishVersion(plan, [{ body, headers: [] }]), "2026-11-10T04");
+  }
 
   // Hosts pick an optional build by its exact tags; the default needs none.
   const pick = (
@@ -791,6 +1127,7 @@ test("summary cells keep table syntax for any manifest string", () => {
     resources: {
       [hostile]: {
         name: hostile,
+        category: "core",
         registry: hostile,
         source: { [hostile]: hostile },
         tags: [],

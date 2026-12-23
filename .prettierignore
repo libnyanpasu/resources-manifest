@@ -6,5 +6,7 @@ pnpm-lock.yaml
 crates/manifest-metadata/tests/fixtures/
 .serena/
 conformance/fixtures/github-expanded-assets/*.html
+# Signed bytes and minisign keys, kept byte for byte.
+conformance/fixtures/signature/
 packages/manifest-viewer/dist/
 packages/manifest-viewer/.astro/

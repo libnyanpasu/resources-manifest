@@ -6,8 +6,23 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use specta::Type;
 
 /// Supported checksum algorithms.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema, Type)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    JsonSchema,
+    Type,
+    strum::EnumString,
+    strum::IntoStaticStr,
+    strum::VariantArray,
+)]
 #[serde(rename_all = "lowercase")]
+#[strum(serialize_all = "lowercase")]
 pub enum ChecksumAlgorithm {
     Md5,
     Sha256,
@@ -16,11 +31,7 @@ pub enum ChecksumAlgorithm {
 
 impl ChecksumAlgorithm {
     pub fn as_str(self) -> &'static str {
-        match self {
-            ChecksumAlgorithm::Md5 => "md5",
-            ChecksumAlgorithm::Sha256 => "sha256",
-            ChecksumAlgorithm::Sha512 => "sha512",
-        }
+        self.into()
     }
 
     /// Length of the lowercase hexadecimal digest.
@@ -68,12 +79,9 @@ impl ResourceChecksum {
 
         let algorithm = checksum[..separator].to_lowercase();
         let value = checksum[separator + 1..].to_lowercase();
-        let algorithm = match algorithm.as_str() {
-            "md5" => ChecksumAlgorithm::Md5,
-            "sha256" => ChecksumAlgorithm::Sha256,
-            "sha512" => ChecksumAlgorithm::Sha512,
-            _ => return Err(fail(format!("unsupported algorithm {algorithm}"))),
-        };
+        let algorithm = algorithm
+            .parse::<ChecksumAlgorithm>()
+            .map_err(|_| fail(format!("unsupported algorithm {algorithm}")))?;
 
         let expected = algorithm.hex_len();
         if value.len() != expected || !value.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -87,12 +95,9 @@ impl ResourceChecksum {
     }
 
     pub fn algorithm(&self) -> ChecksumAlgorithm {
-        // Invariant upheld by `new`.
-        match &self.0[..self.0.find(':').expect("separator")] {
-            "md5" => ChecksumAlgorithm::Md5,
-            "sha256" => ChecksumAlgorithm::Sha256,
-            _ => ChecksumAlgorithm::Sha512,
-        }
+        self.0[..self.0.find(':').expect("separator")]
+            .parse()
+            .expect("ResourceChecksum::new validated the algorithm")
     }
 
     /// The lowercase hexadecimal digest, without the algorithm prefix.
@@ -149,6 +154,17 @@ impl JsonSchema for ResourceChecksum {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn algorithm_names_match_serde_and_round_trip() {
+        use strum::VariantArray as _;
+
+        for &algorithm in ChecksumAlgorithm::VARIANTS {
+            let name = algorithm.as_str();
+            assert_eq!(serde_json::to_value(algorithm).unwrap(), json!(name));
+            assert_eq!(name.parse(), Ok(algorithm));
+        }
+    }
 
     #[test]
     fn checksum_validates_and_normalizes() {

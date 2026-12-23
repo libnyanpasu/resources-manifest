@@ -39,6 +39,7 @@ export interface ArtifactRow {
   path: string;
   resourceId: string;
   resourceName: string;
+  category: string;
   variantId: string;
   variantName: string;
   tags: string[];
@@ -54,6 +55,7 @@ export interface ArtifactRow {
 
 export interface Query {
   text: string;
+  category: string;
   resource: string;
   platform: string;
   tag: string;
@@ -62,6 +64,7 @@ export interface Query {
 
 export const EMPTY_QUERY: Query = {
   text: "",
+  category: "",
   resource: "",
   platform: "",
   tag: "",
@@ -69,6 +72,7 @@ export const EMPTY_QUERY: Query = {
 };
 
 export interface Facets {
+  categories: string[];
   resources: { id: string; name: string }[];
   platforms: string[];
   tags: string[];
@@ -180,6 +184,7 @@ export function artifactRows(manifest: ResourceManifest): ArtifactRow[] {
           path: `resources.${resourceId}.variants[${index}].artifacts.${platform}`,
           resourceId,
           resourceName: resource.name,
+          category: resource.category,
           variantId: variant.id,
           variantName: variant.name,
           tags: variant.tags.map((tag) => tag.id),
@@ -208,6 +213,7 @@ export function facets(rows: ArtifactRow[]): Facets {
   );
 
   return {
+    categories: sorted(rows.map((row) => row.category)),
     resources: [...resources].map(([id, name]) => ({ id, name })),
     platforms: sorted(rows.map((row) => row.platform)),
     tags: sorted(rows.flatMap((row) => row.tags)),
@@ -217,12 +223,14 @@ export function facets(rows: ArtifactRow[]): Facets {
 
 /**
  * Keeps rows matching every set filter. Text matches case-insensitively
- * against identifiers, names, tags, the artifact and the version.
+ * against identifiers, names, the category, tags, the artifact and the
+ * version.
  */
 export function filterRows(rows: ArtifactRow[], query: Query): ArtifactRow[] {
   const words = query.text.toLowerCase().split(/\s+/).filter(Boolean);
 
   return rows.filter((row) => {
+    if (query.category && row.category !== query.category) return false;
     if (query.resource && row.resourceId !== query.resource) return false;
     if (query.platform && row.platform !== query.platform) return false;
     if (query.tag && !row.tags.includes(query.tag)) return false;
@@ -230,6 +238,7 @@ export function filterRows(rows: ArtifactRow[], query: Query): ArtifactRow[] {
     const haystack = [
       row.resourceId,
       row.resourceName,
+      row.category,
       row.variantId,
       row.variantName,
       row.platform,

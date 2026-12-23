@@ -11,15 +11,16 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use manifest_metadata::{
-    AssetSnapshot, ManifestSnapshot, ManifestVersion, ReleaseSnapshot, ReleaseSourceSnapshot,
-    ResourceArtifactTemplate, ResourceArtifactVersionTemplate, ResourceDefinition,
-    ResourceManifest, ResourceManifestTemplate, ResourceStaticReleaseTemplate, ResourceTag,
-    ResourceTemplate, ResourceVariant, SupportedPlatform, TemplateArtifactVersion,
-    TemplateReleaseSource,
+    AnyPlatform, AssetSnapshot, ManifestSnapshot, ManifestVersion, ReleaseSnapshot,
+    ReleaseSourceSnapshot, ResourceArtifactTemplate, ResourceArtifactVersionTemplate,
+    ResourceDefinition, ResourceManifest, ResourceManifestTemplate, ResourceStaticReleaseTemplate,
+    ResourceTag, ResourceTemplate, ResourceVariant, SupportedPlatform, TemplateArtifact,
+    TemplateArtifactVersion, TemplatePlatform, TemplateReleaseSource,
 };
 use manifest_parser::Limits;
 use serde_json::{Value, json};
 use snafu::Snafu;
+use strum::VariantArray as _;
 
 use crate::plan::{Mirror, plan_download_with, plan_version_with};
 use crate::{
@@ -30,8 +31,9 @@ use crate::{
 /// The version a remote artifact without a fallback is preflighted with.
 const PLACEHOLDER_VERSION: &str = "0";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ReleaseSourceReason {
     /// The artifact names a release source the resource does not declare.
     Unknown,
@@ -42,15 +44,13 @@ pub enum ReleaseSourceReason {
 impl ReleaseSourceReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Unknown => "unknown",
-            Self::Kind => "kind",
-        }
+        self.into()
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum SnapshotReason {
     /// The snapshot has no records for a declared release source.
     Missing,
@@ -61,10 +61,7 @@ pub enum SnapshotReason {
 impl SnapshotReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Missing => "missing",
-            Self::Kind => "kind",
-        }
+        self.into()
     }
 }
 
@@ -323,8 +320,8 @@ fn expand(
             ids.sort_unstable();
             let tag_key = ids.join("+");
             let mut artifacts = BTreeMap::new();
-            for (platform, artifact) in &variant.artifacts {
-                let path = format!("{path}.artifacts.{}.version", platform.as_str());
+            for (key, artifact) in &variant.artifacts {
+                let path = format!("{path}.artifacts.{}.version", key.as_str());
                 let (releases, remote) = match &artifact.version {
                     TemplateArtifactVersion::Static { releases } => (releases, false),
                     TemplateArtifactVersion::Remote { releases, .. } => (releases, true),
@@ -378,14 +375,16 @@ fn expand(
                     // The snapshot error is already reported.
                     _ => continue,
                 };
-                artifacts.insert(
-                    *platform,
-                    ResourceArtifactTemplate {
-                        artifact: artifact.artifact.clone(),
-                        source: artifact.source.clone(),
-                        version,
-                    },
-                );
+                for platform in covered(*key, &variant.artifacts) {
+                    artifacts.insert(
+                        platform,
+                        ResourceArtifactTemplate {
+                            artifact: artifact.artifact.clone(),
+                            source: artifact.source.clone(),
+                            version: version.clone(),
+                        },
+                    );
+                }
             }
             variants.push(ResourceVariant {
                 id: variant.id.clone().unwrap_or_else(|| tag_key.clone()),
@@ -400,6 +399,7 @@ fn expand(
             resource_id.clone(),
             ResourceDefinition {
                 name: resource.name.clone(),
+                category: resource.category.clone(),
                 registry: resource.registry.clone(),
                 source: resource.source.clone(),
                 tags: catalog,
@@ -414,6 +414,35 @@ fn expand(
         mirrors: template.mirrors.clone().unwrap_or_default(),
         resources,
         updated_at: Some(now.to_owned()),
+    }
+}
+
+/// The platforms an authored artifact key covers: its own platform, or for
+/// `any` every supported platform without its own entry.
+fn covered(
+    key: TemplatePlatform,
+    artifacts: &BTreeMap<TemplatePlatform, TemplateArtifact>,
+) -> Vec<SupportedPlatform> {
+    match key {
+        TemplatePlatform::Platform(platform) => vec![platform],
+        TemplatePlatform::Any(_) => SupportedPlatform::VARIANTS
+            .iter()
+            .copied()
+            .filter(|platform| !artifacts.contains_key(&TemplatePlatform::Platform(*platform)))
+            .collect(),
+    }
+}
+
+/// The authored key whose artifact a compiled platform was expanded from.
+fn authored_key(
+    platform: SupportedPlatform,
+    artifacts: &BTreeMap<TemplatePlatform, TemplateArtifact>,
+) -> TemplatePlatform {
+    let own = TemplatePlatform::Platform(platform);
+    if artifacts.contains_key(&own) {
+        own
+    } else {
+        TemplatePlatform::Any(AnyPlatform::Any)
     }
 }
 
@@ -454,14 +483,15 @@ fn bind(
         for (index, variant) in resource.variants.iter_mut().enumerate() {
             let authored = &declared.variants[index];
             for (platform, artifact) in &mut variant.artifacts {
+                let key = authored_key(*platform, &authored.artifacts);
                 let path = format!(
                     "template.resources.{resource_id}.variants[{index}].artifacts.{}",
-                    platform.as_str()
+                    key.as_str()
                 );
                 let selected = provisional
                     .artifact(resource_id, &variant.id, *platform)
                     .expect("provisional artifact exists");
-                let source_id = match &authored.artifacts[platform].version {
+                let source_id = match &authored.artifacts[&key].version {
                     TemplateArtifactVersion::Static { releases }
                     | TemplateArtifactVersion::Remote { releases, .. } => releases,
                 };

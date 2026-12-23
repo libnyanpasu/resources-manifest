@@ -191,9 +191,13 @@ impl Type for ManifestVersion {
     Deserialize,
     JsonSchema,
     Type,
+    strum::IntoStaticStr,
+    strum::VariantArray,
 )]
+#[strum(serialize_all = "kebab-case")]
 pub enum SupportedPlatform {
     #[serde(rename = "windows-x86_64")]
+    #[strum(serialize = "windows-x86_64")]
     WindowsX86_64,
     #[serde(rename = "windows-arm64")]
     WindowsArm64,
@@ -210,14 +214,74 @@ pub enum SupportedPlatform {
 impl SupportedPlatform {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::WindowsX86_64 => "windows-x86_64",
-            Self::WindowsArm64 => "windows-arm64",
-            Self::LinuxAarch64 => "linux-aarch64",
-            Self::LinuxAmd64 => "linux-amd64",
-            Self::DarwinArm64 => "darwin-arm64",
-            Self::DarwinX64 => "darwin-x64",
+        self.into()
+    }
+}
+
+/// The `any` key of a template artifact map.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    JsonSchema,
+    Type,
+    strum::EnumString,
+    strum::IntoStaticStr,
+)]
+#[strum(serialize_all = "lowercase")]
+pub enum AnyPlatform {
+    #[serde(rename = "any")]
+    Any,
+}
+
+/// A key of a template artifact map: one platform, or `any` for every
+/// supported platform without its own entry. Compilation expands `any`, so
+/// compiled manifests only have platform keys.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    JsonSchema,
+    Type,
+    strum::IntoStaticStr,
+)]
+#[serde(untagged)]
+pub enum TemplatePlatform {
+    #[strum(transparent)]
+    Any(AnyPlatform),
+    #[strum(transparent)]
+    Platform(SupportedPlatform),
+}
+
+// Hand-written so an unknown key reports the platform error naming it, which
+// an untagged derive would replace with a generic mismatch.
+impl<'de> Deserialize<'de> for TemplatePlatform {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let key = String::deserialize(deserializer)?;
+        if let Ok(any) = key.parse::<AnyPlatform>() {
+            return Ok(Self::Any(any));
         }
+        SupportedPlatform::deserialize(key.into_deserializer()).map(Self::Platform)
+    }
+}
+
+impl TemplatePlatform {
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        self.into()
     }
 }
 
@@ -430,8 +494,8 @@ where
 
 fn deserialize_template_artifacts<'de, D: Deserializer<'de>>(
     deserializer: D,
-) -> Result<BTreeMap<SupportedPlatform, TemplateArtifact>, D::Error> {
-    let artifacts = BTreeMap::<SupportedPlatform, TemplateArtifact>::deserialize(deserializer)?;
+) -> Result<BTreeMap<TemplatePlatform, TemplateArtifact>, D::Error> {
+    let artifacts = BTreeMap::<TemplatePlatform, TemplateArtifact>::deserialize(deserializer)?;
     for artifact in artifacts.values() {
         if let TemplateArtifactVersion::Remote {
             latest, checksum, ..
@@ -596,9 +660,11 @@ pub struct ResourceVariantTemplate {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(optional)]
     pub source: Option<SourceVariables>,
+    /// Platform artifacts; an `any` entry covers every supported platform
+    /// without its own entry.
     #[serde(deserialize_with = "deserialize_template_artifacts")]
-    #[specta(type = BTreeMap<SupportedPlatform, TemplateArtifact>)]
-    pub artifacts: BTreeMap<SupportedPlatform, TemplateArtifact>,
+    #[specta(type = BTreeMap<TemplatePlatform, TemplateArtifact>)]
+    pub artifacts: BTreeMap<TemplatePlatform, TemplateArtifact>,
 }
 
 /// A variant in the compiled manifest, with expanded tags.
@@ -724,6 +790,9 @@ pub struct MirrorDefinition {
 #[serde(deny_unknown_fields)]
 pub struct ResourceTemplate {
     pub name: String,
+    /// Namespace consumers filter resources by, such as `core` or `geodata`.
+    /// The ID uses the tag ID syntax and is a translation key for display.
+    pub category: String,
     pub registry: String,
     /// Resource-wide variables, normally owner/repository identity.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -745,6 +814,9 @@ pub struct ResourceTemplate {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, Type)]
 pub struct ResourceDefinition {
     pub name: String,
+    /// Namespace consumers filter resources by, such as `core` or `geodata`.
+    /// The ID uses the tag ID syntax and is a translation key for display.
+    pub category: String,
     pub registry: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(optional)]
@@ -862,24 +934,9 @@ mod tests {
 
     #[test]
     fn platform_as_str_matches_serde_names() {
-        let all = [
-            SupportedPlatform::WindowsX86_64,
-            SupportedPlatform::WindowsArm64,
-            SupportedPlatform::LinuxAarch64,
-            SupportedPlatform::LinuxAmd64,
-            SupportedPlatform::DarwinArm64,
-            SupportedPlatform::DarwinX64,
-        ];
-        for platform in all {
-            // Exhaustive match: adding a platform fails to compile until it is listed above.
-            match platform {
-                SupportedPlatform::WindowsX86_64
-                | SupportedPlatform::WindowsArm64
-                | SupportedPlatform::LinuxAarch64
-                | SupportedPlatform::LinuxAmd64
-                | SupportedPlatform::DarwinArm64
-                | SupportedPlatform::DarwinX64 => {}
-            }
+        use strum::VariantArray as _;
+
+        for platform in SupportedPlatform::VARIANTS {
             assert_eq!(
                 serde_json::to_value(platform).unwrap(),
                 json!(platform.as_str())
@@ -900,6 +957,7 @@ mod tests {
             "resources": {
                 "mihomo": {
                     "name": "Mihomo",
+                    "category": "core",
                     "registry": "github-release",
                     "source": { "owner": "MetaCubeX", "repo": "mihomo" },
                     "tags": [
@@ -1052,6 +1110,7 @@ mod tests {
             "resources": {
                 "example": {
                     "name": "Example",
+                    "category": "core",
                     "registry": "example",
                     "tags": { "stable": { "name": "Stable" } },
                     "releases": {
@@ -1508,6 +1567,7 @@ mod tests {
             "resources": {
                 "example": {
                     "name": "Example",
+                    "category": "core",
                     "registry": "example",
                     "tags": {},
                     "releases": { "alpha": { "type": "tag", "tag": "alpha" } },
@@ -1724,7 +1784,7 @@ mod tests {
             "manifest_version": "2.0",
             "registries": {},
             "resources": {"mihomo": {
-                "name": "Mihomo", "registry": "github-release", "tags": {},
+                "name": "Mihomo", "category": "core", "registry": "github-release", "tags": {},
                 "releases": {"alpha": {"type": "tag", "tag": "Prerelease-Alpha"}},
                 "variants": [{"name": "Alpha", "tags": [], "artifacts": {"windows-x86_64": template_artifact(&artifact)}}]
             }}
@@ -1819,7 +1879,7 @@ mod tests {
             "manifest_version": "2.0",
             "registries": {},
             "resources": {"mihomo": {
-                "name": "Mihomo", "registry": "github-release", "tags": {},
+                "name": "Mihomo", "category": "core", "registry": "github-release", "tags": {},
                 "releases": {"alpha": {"type": "tag", "tag": "Prerelease-Alpha"}},
                 "variants": [{"name": "Alpha", "tags": [], "artifacts": {"windows-x86_64": template_artifact(&artifact)}}]
             }}
@@ -1909,7 +1969,7 @@ mod tests {
             "manifest_version": "2.7",
             "registries": {},
             "resources": {"sample": {
-                "name": "Sample", "registry": "example", "tags": {},
+                "name": "Sample", "category": "core", "registry": "example", "tags": {},
                 "releases": {"alpha": {"type": "tag", "tag": "Prerelease-Alpha"}},
                 "default_variants": {"windows-x86_64": "stable"},
                 "variants": [{"name": "Stable", "tags": [], "artifacts": {"windows-x86_64": template_artifact(&artifact)}}]

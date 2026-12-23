@@ -32,9 +32,10 @@ validation errors are compared as a multiset, including duplicate counts.
 | `crates/manifest-core/tests/conformance.rs`      | Validate, compatibility, checksum kinds, selection, plans, and policy                       |
 | `crates/manifest-core/tests/resolve.rs`          | Template/artifact rendering and snapshot URL regressions                                    |
 | `crates/manifest-core/tests/reference_golden.rs` | Fixed upstream reference results for all default resource/platform combinations             |
+| `crates/manifest-signature/tests/conformance.rs` | Signing round trips and verification of fixed signatures                                    |
 | `packages/manifest-runtime/conformance_test.ts`  | The same cases through Node and wasm, one test per corpus case or fixture asset             |
 
-`pnpm run check:conformance` first builds wasm, then executes these four Rust
+`pnpm run check:conformance` first builds wasm, then executes these five Rust
 runners and the Node runner. `MANIFEST_CONFORMANCE_LIST` records only successfully
 asserted case names into separate temporary JSONL files. The task rejects child
 failures, empty lists, duplicate names, and either direction of set difference;

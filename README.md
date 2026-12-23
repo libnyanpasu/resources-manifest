@@ -7,8 +7,9 @@ Native Rust hosts use `manifest-core`; Node hosts call the same semantics throug
 `@manifest/runtime` and WebAssembly.
 
 `@manifest/generator` captures upstream releases into a snapshot and compiles the
-manifest for the cores clash-nyanpasu ships through the same core. Signing and the
-retirement of the upstream scripts are recorded in the design documents.
+manifest described by its config through the same core, signing it with minisign
+when configured; `@manifest/downloader` verifies that signature before decoding.
+The retirement of the upstream scripts is recorded in the design documents.
 
 ## Workspace layout
 
@@ -17,6 +18,7 @@ retirement of the upstream scripts are recorded in the design documents.
 | `crates/manifest-parser`           | Checksum/parser wire types and pure implementations, `ResourceChecksum`, limits, responses, and parser errors; no IO/async dependencies.                                                                |
 | `crates/manifest-metadata`         | Manifest/template types annotated with Serde, Schemars, and Specta; validated manifest versions and finite numbers. Depends on parser.                                                                  |
 | `crates/manifest-core`             | Pure compilation, semantic validation, validated manifests, templates, variant selection, version/download plans, checksum kinds, and policy. Depends on metadata and parser; no IO/async dependencies. |
+| `crates/manifest-signature`        | Signing and verification of published manifest bytes (minisign); a leaf crate with no IO.                                                                                                               |
 | `crates/manifest-wasm`             | Thin wasm-bindgen adapter for the Rust semantics.                                                                                                                                                       |
 | `crates/manifest-schema-generator` | Generates metadata TS types, version constants, JSON schemas, and runtime plan types.                                                                                                                   |
 | `packages/manifest-metadata`       | Pure TypeScript structural contracts and generated schemas; see its [contract guide](packages/manifest-metadata/README.md).                                                                             |

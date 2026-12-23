@@ -1,0 +1,213 @@
+[
+  {
+    "name": "signature.verify.valid",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.a.minisig",
+      "trusted": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.verify.bare_public_key",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.a.minisig",
+      "trusted": [
+        {
+          "text": "RWRZtcc2whh92i1Rzc59Sq7LNcN1+dF4U8QPUPotK0C1KNU6je1p6uL9"
+        }
+      ]
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.verify.rotation_any_order",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.a.minisig",
+      "trusted": [
+        {
+          "file": "fixtures/signature/b.pub"
+        },
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.verify.second_key",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.b.minisig",
+      "trusted": [
+        {
+          "file": "fixtures/signature/a.pub"
+        },
+        {
+          "file": "fixtures/signature/b.pub"
+        }
+      ]
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.verify.minisign_tool_signature",
+    "input": {
+      "algorithm": "minisign",
+      "trusted": [
+        {
+          "file": "fixtures/signature/c.pub"
+        }
+      ],
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.c.minisig"
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.verify.no_trusted_keys",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.a.minisig",
+      "trusted": []
+    },
+    "expect": {
+      "error": {
+        "code": "signature.no_trusted_keys",
+        "path": "arg.trusted",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "signature.verify.untrusted_key",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.a.minisig",
+      "trusted": [
+        {
+          "file": "fixtures/signature/b.pub"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.untrusted_key",
+        "path": "arg.signature",
+        "fields": {
+          "key_id": "DA7D18C236C7B559"
+        }
+      }
+    }
+  },
+  {
+    "name": "signature.verify.tampered_message",
+    "input": {
+      "algorithm": "minisign",
+      "signature_file": "fixtures/signature/message.json.a.minisig",
+      "trusted": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ],
+      "message": "{\"manifest_version\":\"2.0\",\"resources\":{}}"
+    },
+    "expect": {
+      "error": {
+        "code": "signature.verification_failed",
+        "path": "arg.signature",
+        "fields": {
+          "key_id": "DA7D18C236C7B559"
+        }
+      }
+    }
+  },
+  {
+    "name": "signature.verify.tampered_trusted_comment",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.a.tampered-comment.minisig",
+      "trusted": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.verification_failed",
+        "path": "arg.signature",
+        "fields": {
+          "key_id": "DA7D18C236C7B559"
+        }
+      }
+    }
+  },
+  {
+    "name": "signature.verify.invalid_signature",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "trusted": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ],
+      "signature": "not a signature"
+    },
+    "expect": {
+      "error": {
+        "code": "signature.invalid_signature",
+        "path": "arg.signature",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "signature.verify.invalid_public_key",
+    "input": {
+      "algorithm": "minisign",
+      "message_file": "fixtures/signature/message.json",
+      "signature_file": "fixtures/signature/message.json.a.minisig",
+      "trusted": [
+        {
+          "file": "fixtures/signature/a.pub"
+        },
+        {
+          "text": "not a key"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.invalid_public_key",
+        "path": "arg.trusted[1]",
+        "fields": {}
+      }
+    }
+  }
+]

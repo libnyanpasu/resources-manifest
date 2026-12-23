@@ -14,10 +14,16 @@ import {
   planVersion,
   selectVariant,
   validateManifest,
+  verifySign,
   type ChecksumKind,
   type VerifyPolicy,
 } from "@manifest/runtime";
-import { downloadArtifact, hostError, readResponse } from "./http.ts";
+import {
+  downloadArtifact,
+  hostError,
+  readBytes,
+  readResponse,
+} from "./http.ts";
 
 export interface RunDependencies {
   log?: (line: string) => void;
@@ -59,6 +65,18 @@ function reportPolicy(
   }
 }
 
+function isUrl(location: string): boolean {
+  return /^https?:\/\//i.test(location);
+}
+
+/** The detached signature published beside a manifest path or URL. */
+function signatureOf(location: string): string {
+  if (!isUrl(location)) return `${location}.minisig`;
+  const url = new URL(location);
+  url.pathname += ".minisig";
+  return url.href;
+}
+
 export async function run(
   argv: string[],
   deps: RunDependencies = {},
@@ -76,6 +94,9 @@ export async function run(
       "allow-snapshot": { type: "boolean", default: false },
       out: { type: "string" },
       "max-artifact-bytes": { type: "string" },
+      "public-key": { type: "string", multiple: true },
+      signature: { type: "string" },
+      "allow-unsigned": { type: "boolean", default: false },
     },
   });
   for (const option of ["manifest", "resource", "platform", "out"] as const) {
@@ -91,6 +112,21 @@ export async function run(
     throw hostError(
       "cli.invalid_args",
       "--variant and --tags are mutually exclusive",
+      "arg.argv",
+    );
+  }
+  const publicKeys = values["public-key"] ?? [];
+  if (publicKeys.length === 0 && !values["allow-unsigned"]) {
+    throw hostError(
+      "cli.invalid_args",
+      "--public-key <key> is required unless --allow-unsigned skips verification",
+      "arg.argv",
+    );
+  }
+  if (publicKeys.length > 0 && values["allow-unsigned"]) {
+    throw hostError(
+      "cli.invalid_args",
+      "--public-key and --allow-unsigned are mutually exclusive",
       "arg.argv",
     );
   }
@@ -111,10 +147,23 @@ export async function run(
     allow_snapshot: values["allow-snapshot"],
   };
   const manifestPath = values.manifest!;
-  const text = /^https?:\/\//i.test(manifestPath)
-    ? (await readResponse(manifestPath, undefined, deps.timeoutMs)).body
-    : await readFile(manifestPath, "utf8");
-  using manifest = validateManifest(JSON.parse(text));
+  const read = (location: string, path: "http.manifest" | "http.signature") =>
+    isUrl(location)
+      ? readBytes(location, path, deps.timeoutMs)
+      : readFile(location);
+  const bytes = await read(manifestPath, "http.manifest");
+  // The signature covers the published bytes, so it is checked before they
+  // are decoded (design §9.1).
+  if (publicKeys.length > 0) {
+    const signaturePath = values.signature ?? signatureOf(manifestPath);
+    const signature = await read(signaturePath, "http.signature");
+    verifySign("minisign", publicKeys, bytes, signature.toString("utf8"));
+  } else {
+    log(
+      "WARN manifest signature not verified because --allow-unsigned was set",
+    );
+  }
+  using manifest = validateManifest(JSON.parse(bytes.toString("utf8")));
   using selected = selectVariant(
     manifest,
     values.resource!,

@@ -19,6 +19,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -174,6 +175,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -330,6 +332,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -486,6 +489,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -642,6 +646,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -799,6 +804,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -960,6 +966,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -1120,6 +1127,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -1280,6 +1288,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -1440,6 +1449,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -1600,6 +1610,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -1760,6 +1771,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -1919,6 +1931,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -2077,6 +2090,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -2238,6 +2252,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -2390,6 +2405,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -2548,6 +2564,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [],
             "default_variants": {},
@@ -2607,6 +2624,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [
               {
@@ -2767,6 +2785,7 @@
         "resources": {
           "sample": {
             "name": "Sample",
+            "category": "core",
             "registry": "main",
             "tags": [],
             "default_variants": {},

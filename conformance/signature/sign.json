@@ -1,0 +1,158 @@
+[
+  {
+    "name": "signature.sign.encrypted_key",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key_file": "fixtures/signature/a.key",
+      "passphrase": "correct horse battery staple",
+      "verify_with": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.sign.unencrypted_key",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key_file": "fixtures/signature/b.key",
+      "passphrase": null,
+      "verify_with": [
+        {
+          "file": "fixtures/signature/b.pub"
+        }
+      ]
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.sign.minisign_tool_unencrypted_key",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key_file": "fixtures/signature/c.key",
+      "passphrase": null,
+      "verify_with": [
+        {
+          "file": "fixtures/signature/c.pub"
+        }
+      ]
+    },
+    "expect": {
+      "ok": true
+    }
+  },
+  {
+    "name": "signature.sign.passphrase_required",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key_file": "fixtures/signature/a.key",
+      "passphrase": null,
+      "verify_with": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.passphrase_required",
+        "path": "arg.passphrase",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "signature.sign.wrong_passphrase",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key_file": "fixtures/signature/a.key",
+      "passphrase": "wrong",
+      "verify_with": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.wrong_passphrase",
+        "path": "arg.passphrase",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "signature.sign.unexpected_passphrase",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key_file": "fixtures/signature/b.key",
+      "passphrase": "anything",
+      "verify_with": [
+        {
+          "file": "fixtures/signature/b.pub"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.unexpected_passphrase",
+        "path": "arg.passphrase",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "signature.sign.invalid_secret_key",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key": "not a key",
+      "passphrase": null,
+      "verify_with": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.invalid_secret_key",
+        "path": "arg.secret_key",
+        "fields": {}
+      }
+    }
+  },
+  {
+    "name": "signature.sign.public_key_as_secret_key",
+    "input": {
+      "algorithm": "minisign",
+      "message": "{\"manifest_version\":\"2.0\"}\n",
+      "secret_key_file": "fixtures/signature/a.pub",
+      "passphrase": null,
+      "verify_with": [
+        {
+          "file": "fixtures/signature/a.pub"
+        }
+      ]
+    },
+    "expect": {
+      "error": {
+        "code": "signature.invalid_secret_key",
+        "path": "arg.secret_key",
+        "fields": {}
+      }
+    }
+  }
+]

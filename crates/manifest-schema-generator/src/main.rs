@@ -16,7 +16,9 @@ use manifest_metadata::{
     FiniteF64, ManifestSnapshot, RESOURCE_MANIFEST_VERSION, ResourceManifest,
     ResourceManifestTemplate,
 };
-use manifest_wasm::{LimitsInput, RemoteResponseInput, RenderedArtifact, TemplateValue};
+use manifest_wasm::{
+    LimitsInput, RemoteResponseInput, RenderedArtifact, SignatureAlgorithm, TemplateValue,
+};
 use serde_json::Value;
 use specta::datatype::{DataType, Field, Fields, NamedReferenceType, Primitive, Reference};
 use specta::{Format, FormatError, Type, Types};
@@ -421,10 +423,12 @@ fn export_version(out_dir: &Path) -> Result<PathBuf, Box<dyn Error>> {
     Ok(out)
 }
 
-/// Runtime types are owned by core or by the wasm boundary; everything else is
-/// imported from `@manifest/metadata`.
+/// Runtime types are owned by core, by signatures, or by the wasm boundary;
+/// everything else is imported from `@manifest/metadata`.
 fn is_runtime_type(module_path: &str) -> bool {
-    module_path.starts_with("manifest_core") || module_path.starts_with("manifest_wasm")
+    module_path.starts_with("manifest_core")
+        || module_path.starts_with("manifest_signature")
+        || module_path.starts_with("manifest_wasm")
 }
 
 fn export_runtime_typescript() -> Result<PathBuf, Box<dyn Error>> {
@@ -440,6 +444,7 @@ fn export_runtime_typescript() -> Result<PathBuf, Box<dyn Error>> {
         .register::<ResolveError>()
         .register::<ResolvedChecksum>()
         .register::<RuntimeErrorShape<specta_typescript::Unknown>>()
+        .register::<SignatureAlgorithm>()
         .register::<VariantChecksumKind>()
         .register::<VariantSelection<'_>>()
         .register::<VerifyError>()

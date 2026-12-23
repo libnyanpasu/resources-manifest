@@ -29,12 +29,15 @@ import {
   renderArtifact,
   renderTemplate,
   selectVariant,
+  sign,
   validateManifest,
+  verifySign,
   type ChecksumKind,
   type DownloadOptions,
   type LimitsInput,
   type RemoteResponseInput,
   type RuntimeErrorShape,
+  type SignatureAlgorithm,
   type TemplateValue,
   type VerifyPolicy,
 } from "@manifest/runtime";
@@ -83,6 +86,21 @@ interface PolicyInput {
   algorithm: ChecksumAlgorithm;
   expected: string;
   actual: string;
+}
+
+/** A key as a file under conformance/ or inline text. */
+type KeyInput = { file: string } | { text: string };
+interface SignatureInput {
+  algorithm: SignatureAlgorithm;
+  trusted?: KeyInput[];
+  verify_with?: KeyInput[];
+  message?: string;
+  message_file?: string;
+  signature?: string;
+  signature_file?: string;
+  secret_key?: string;
+  secret_key_file?: string;
+  passphrase?: string | null;
 }
 
 const root = fileURLToPath(new URL("../../conformance/", import.meta.url));
@@ -412,6 +430,45 @@ function resolve(
   }
 }
 
+/** Reads `<field>_file` (a path under conformance/) or the inline `<field>`. */
+function fixtureBytes(input: SignatureInput, field: string): Uint8Array {
+  const fields = input as unknown as Record<string, string | undefined>;
+  const file = fields[`${field}_file`];
+  return file === undefined
+    ? new TextEncoder().encode(fields[field]!)
+    : new Uint8Array(readFileSync(join(root, file)));
+}
+
+function keys(entries: KeyInput[]): string[] {
+  return entries.map((entry) =>
+    "file" in entry ? readFileSync(join(root, entry.file), "utf8") : entry.text,
+  );
+}
+
+/** Signatures are randomized: a sign case checks that its signature verifies. */
+function signature(file: string, input: SignatureInput): true {
+  const text = (field: string) =>
+    new TextDecoder().decode(fixtureBytes(input, field));
+  const message = fixtureBytes(input, "message");
+  if (file === "signature/verify.json") {
+    verifySign(
+      input.algorithm,
+      keys(input.trusted!),
+      message,
+      text("signature"),
+    );
+    return true;
+  }
+  const signed = sign(
+    input.algorithm,
+    text("secret_key"),
+    input.passphrase ?? null,
+    message,
+  );
+  verifySign(input.algorithm, keys(input.verify_with!), message, signed);
+  return true;
+}
+
 function register(name: string, execute: () => void): void {
   assert.equal(typeof name, "string");
   assert.ok(name.length > 0);
@@ -439,6 +496,8 @@ function walk(directory: string): void {
     }
     if (!entry.name.endsWith(".json")) continue;
     const file = relative(root, path).split(sep).join("/");
+    // Signed bytes and keys that signature cases read, not cases.
+    if (file.startsWith("fixtures/signature/")) continue;
     const cases = json(path);
     assert.ok(Array.isArray(cases) && cases.length > 0, file);
     if (file.startsWith("fixtures/")) {
@@ -481,9 +540,15 @@ function walk(directory: string): void {
     }
     const group = file.split("/")[0];
     assert.ok(
-      ["parsers", "validate", "compat", "kind", "resolve", "compile"].includes(
-        group,
-      ),
+      [
+        "parsers",
+        "validate",
+        "compat",
+        "kind",
+        "resolve",
+        "compile",
+        "signature",
+      ].includes(group),
       `unknown corpus directory: ${file}`,
     );
     if (group === "parsers") {
@@ -538,6 +603,8 @@ function walk(directory: string): void {
               return compat(item.input as ResourceManifest);
             case "kind":
               return kind(item.input);
+            case "signature":
+              return signature(file, item.input as SignatureInput);
             case "resolve":
               return resolve(
                 item.input as ArtifactInput | TemplateInput,

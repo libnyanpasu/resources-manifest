@@ -1,4 +1,5 @@
-// The authored template of the cores clash-nyanpasu ships (design §9.4).
+// The generator's default config (design §9.10): the authored template of the
+// cores (design §9.4) and geodata (design §9.9) clash-nyanpasu ships.
 //
 // clash-nyanpasu's minimum systems are the floor: macOS 12.6, Windows 10,
 // Linux with glibc 2.35, and x86_64 CPUs with AES-NI (hence x86-64-v2). The
@@ -9,14 +10,14 @@
 import type {
   RemoteChecksumResourceTemplate,
   RemoteVersionTemplate,
-  ResourceManifestTemplate,
   ResourceTemplate,
   ResourceVariantTemplate,
   SupportedPlatform,
 } from "@manifest/metadata";
+import { defineConfig } from "@manifest/generator/config";
 
 /** Captured stable releases per resource. */
-export const HISTORY_LIMIT = 8;
+const HISTORY_LIMIT = 8;
 
 type Artifacts = Partial<Record<SupportedPlatform, string>>;
 type TagCatalog = ResourceTemplate["tags"];
@@ -128,6 +129,7 @@ function resource(options: {
 
   return {
     name: options.name,
+    category: "core",
     registry: "github-release",
     source: { owner: options.owner, repo: options.repo },
     tags: { ...CHANNEL_TAGS, ...options.tags },
@@ -291,39 +293,93 @@ const clashRs = resource({
   }),
 });
 
-export const TEMPLATE: ResourceManifestTemplate = {
-  manifest_version: "2.0",
-  registries: {
-    "github-api": {
-      name: "GitHub REST API",
-      url_template: "https://api.github.com/repos/{owner}/{repo}/{artifact}",
+/**
+ * One geodata file from the `latest` release of MetaCubeX/meta-rules-dat,
+ * republished daily and the same on every platform. The version is the hour
+ * the release was published: its name has spaces, `published_at` has colons,
+ * and the `latest` tag itself does not move.
+ */
+function geodata(name: string, artifact: string): ResourceTemplate {
+  return {
+    name,
+    category: "geodata",
+    registry: "github-release",
+    source: { owner: "MetaCubeX", repo: "meta-rules-dat", release: "latest" },
+    tags: {},
+    releases: { latest: { type: "tag", tag: "latest" } },
+    variants: [
+      {
+        id: "latest",
+        name: "Latest",
+        tags: [],
+        artifacts: {
+          any: {
+            artifact,
+            version: {
+              type: "remote",
+              releases: "latest",
+              latest: {
+                resource: {
+                  registry: "github-api",
+                  artifact: "releases/tags/{release}",
+                },
+                parser: {
+                  type: "json",
+                  pointer: "/published_at",
+                  pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2})",
+                },
+              },
+              checksum: GITHUB_ASSETS_CHECKSUM,
+            },
+          },
+        },
+      },
+    ],
+  };
+}
+
+export default defineConfig({
+  template: {
+    manifest_version: "2.0",
+    registries: {
+      "github-api": {
+        name: "GitHub REST API",
+        url_template: "https://api.github.com/repos/{owner}/{repo}/{artifact}",
+      },
+      "github-release": {
+        name: "GitHub Releases",
+        url_template:
+          "https://github.com/{owner}/{repo}/releases/download/{release}/{artifact}",
+      },
+      "github-release-metadata": {
+        name: "GitHub Release Assets Metadata",
+        url_template:
+          "https://github.com/{owner}/{repo}/releases/expanded_assets/{release}",
+      },
     },
-    "github-release": {
-      name: "GitHub Releases",
-      url_template:
-        "https://github.com/{owner}/{repo}/releases/download/{release}/{artifact}",
+    mirrors: {
+      direct: {
+        name: "Direct",
+        url_template: "{url}",
+        registries: ["github-api", "github-release", "github-release-metadata"],
+        priority: 0,
+      },
+      // Rewriting `{path_and_query}` drops the api.github.com host, so this
+      // mirror serves only github.com.
+      nyanpasu: {
+        name: "Nyanpasu GitHub mirror",
+        url_template: "https://nyanpasu-script.majokeiko.com{path_and_query}",
+        registries: ["github-release", "github-release-metadata"],
+        priority: 10,
+      },
     },
-    "github-release-metadata": {
-      name: "GitHub Release Assets Metadata",
-      url_template:
-        "https://github.com/{owner}/{repo}/releases/expanded_assets/{release}",
+    resources: {
+      clash_rs: clashRs,
+      meow,
+      mihomo,
+      country_mmdb: geodata("Country MMDB", "country.mmdb"),
+      geoip: geodata("GeoIP", "geoip.dat"),
+      geosite: geodata("GeoSite", "geosite.dat"),
     },
   },
-  mirrors: {
-    direct: {
-      name: "Direct",
-      url_template: "{url}",
-      registries: ["github-api", "github-release", "github-release-metadata"],
-      priority: 0,
-    },
-    // Rewriting `{path_and_query}` drops the api.github.com host, so this
-    // mirror serves only github.com.
-    nyanpasu: {
-      name: "Nyanpasu GitHub mirror",
-      url_template: "https://nyanpasu-script.majokeiko.com{path_and_query}",
-      registries: ["github-release", "github-release-metadata"],
-      priority: 10,
-    },
-  },
-  resources: { clash_rs: clashRs, meow, mihomo },
-};
+});

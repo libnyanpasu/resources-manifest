@@ -25,6 +25,8 @@ therefore builds wasm first.
 Exports include `validateManifest`, `compileManifest`, `artifactChecksumKind`,
 `selectVariant`, `planVersion`, `planDownload`, `parseVersion`, `finishVersion`,
 `finishChecksum`, and `checkPolicy`.
+`sign` and `verifySign` create and check detached signatures over the raw
+bytes of a manifest file, given as a `Uint8Array`; verify before decoding.
 Structured wasm errors become `ManifestRuntimeError`, retaining `code`, `path`,
 `message`, and `fields`; other exceptions are rethrown unchanged.
 

@@ -75,8 +75,9 @@ and the normative [core/parser design](docs/spec/2026-11-06-manifest-core-parser
 §5 and §8 before changing those boundaries.
 
 - Metadata depends on parser; core depends on metadata and parser. Parser must not
-  depend on metadata/core, and metadata must not depend on core. Parser/core have
-  no IO or async dependencies.
+  depend on metadata/core, and metadata must not depend on core. Signature is a
+  leaf that core does not depend on. Parser/core/signature have no IO or async
+  dependencies.
 - Each type has one owner. Preserve validating `ManifestVersion`, `ResourceChecksum`,
   `FiniteF64`, and lower-only `Limits` invariants.
 - Keep semantic validation, templates, selection, plans, kinds, and policy in core.

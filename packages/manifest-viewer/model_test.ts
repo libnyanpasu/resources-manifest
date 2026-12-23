@@ -38,6 +38,7 @@ function manifest(): ResourceManifest {
     resources: {
       core: {
         name: "Core",
+        category: "core",
         registry: "release",
         tags: [
           { id: "channel:stable", name: "Stable", group: "channel" },
@@ -168,6 +169,7 @@ test("rows list every artifact with its version and checksum kind", () => {
     ],
   );
   assert.deepEqual(facets(rows), {
+    categories: ["core"],
     resources: [{ id: "core", name: "Core" }],
     platforms: ["linux-amd64"],
     tags: ["channel:alpha", "channel:stable"],
@@ -189,6 +191,17 @@ test("filters combine, and every search word must match", () => {
   ]);
   assert.deepEqual(keys({ kind: "parsed" }), ["core/alpha/linux-amd64"]);
   assert.deepEqual(keys({ resource: "other" }), []);
+  assert.equal(keys({ category: "core" }).length, 2);
+  assert.deepEqual(keys({ category: "geodata" }), []);
+
+  // Search covers the category, which here matches no other field.
+  const geodata = manifest();
+  geodata.resources.core!.category = "geodata";
+  assert.equal(
+    filterRows(artifactRows(geodata), { ...EMPTY_QUERY, text: "GEODATA" })
+      .length,
+    2,
+  );
   assert.deepEqual(keys({ platform: "darwin-arm64" }), []);
 });
 
@@ -272,6 +285,7 @@ test("a manifest without resources loads with no rows", () => {
   assert.ok(loaded.ok);
   assert.deepEqual(artifactRows(loaded.manifest), []);
   assert.deepEqual(facets([]), {
+    categories: [],
     resources: [],
     platforms: [],
     tags: [],

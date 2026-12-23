@@ -56,6 +56,12 @@
       aria-label="Search"
       bind:value={query.text}
     />
+    <select aria-label="Category" bind:value={query.category}>
+      <option value="">All categories</option>
+      {#each options.categories as category (category)}
+        <option value={category}>{category}</option>
+      {/each}
+    </select>
     <select aria-label="Resource" bind:value={query.resource}>
       <option value="">All resources</option>
       {#each options.resources as resource (resource.id)}
@@ -116,6 +122,7 @@
                 }}>{open ? "▾" : "▸"}</button
               >
               {row.resourceName}
+              <span class="tag">{row.category}</span>
             </td>
             <td>
               <code>{row.variantId}</code>

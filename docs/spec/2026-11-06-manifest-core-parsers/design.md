@@ -173,7 +173,7 @@ S0a 卡把本节内容写进 `D/`。本节是规范性的。
 
 ### 5.1 信任模型与 `ChecksumKind`
 
-1. **信任锚点是签过名的 manifest。** 签名只覆盖 manifest 本身，所以只有 manifest 内嵌的 checksum 是权威的（方案为 minisign，接口见 §9.1，O-2）。
+1. **信任锚点是签过名的 manifest。** 签名只覆盖 manifest 本身，所以只有 manifest 内嵌的 checksum 是权威的（方案为 minisign，接口与内核分发的使用边界见 §9.1，O-2）。
 2. **`ChecksumKind` 有四种：** wire 名称固定为小写 snake_case：`authoritative`、`parsed`、`snapshot`、`none`（Rust 用 `#[serde(rename_all = "snake_case")]`）。
 
    | kind            | 来源                                                                                                 | 默认策略                           |
@@ -305,7 +305,7 @@ A2–A5 细化：version 的 `not_found`、`invalid_version` 字段为 `{}`；GN
 
 | 不变量             | 完整 code                    | fields                          | path                                                                                         |
 | ------------------ | ---------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| ID 合法且唯一      | `validate.ids`               | `{ kind, id, reason }`          | `R.tags[i].id`、`V.id`、`V.tags[i].id`                                                       |
+| ID 合法且唯一      | `validate.ids`               | `{ kind, id, reason }`          | `R.category`、`R.tags[i].id`、`V.id`、`V.tags[i].id`                                         |
 | tag key 规范拼接   | `validate.tag_key`           | `{ expected, actual }`          | `V.tag_key`                                                                                  |
 | 展开 tag 一致      | `validate.expanded_tag`      | `{ id, reason }`                | `V.tags[i]`                                                                                  |
 | group 互斥         | `validate.tag_group`         | `{ group, tags }`               | `V.tags`                                                                                     |
@@ -317,7 +317,7 @@ A2–A5 细化：version 的 `not_found`、`invalid_version` 字段为 `{}`；GN
 | 组合版本的 part    | `validate.version_parts`     | `{ reason, part }`              | `A.version.latest.parts`、`A.version.latest.parts.<name>`、`A.version.latest.format`         |
 | 模板依赖完整       | `validate.template_variable` | `{ variable }`                  | 实际包含缺失变量引用的 artifact、source、variables 或 url_template 字段                      |
 
-`ids.kind` 为 `tag` / `variant`，`reason` 为 `invalid` / `duplicate`；
+`ids.kind` 为 `category` / `tag` / `variant`（category 只报 `invalid`），`reason` 为 `invalid` / `duplicate`；
 `expanded_tag.reason` 为 `unknown` / `mismatch`（对比 id、name、group、description，
 缺省与空字符串不同）。`tag_group.tags` 为按码点排序的不同 ID；`first_variant`
 为第一个相同集合的零起始下标。`tag_combination.tag_key` 是去重后集合按码点排序、
@@ -457,7 +457,7 @@ remote 缺版本与 static 不在历史中分别使用上表两个 resolve 码�
 - `validate_manifest(raw: ResourceManifest) -> Result<ValidatedManifest, ValidationErrors>`，一次收集所有违规，不在第一条就停。
 - `ValidatedManifest` 字段私有，只能经这个函数构造，提供只读访问。
 - 不变量（适用于编译产物）：
-  - tag 与 variant 的 ID 合法且唯一；
+  - category、tag 与 variant 的 ID 合法，tag 与 variant 的 ID 唯一；
   - `tag_key` 等于对排序后 tag 的规范拼接；
   - 展开后的 tag 与 resource 级 tag 目录一致；
   - 同一非空 group 内的 tag 互斥；
@@ -739,6 +739,50 @@ D0–D4 在 2026-11-09 细化为卡片粒度（`tasks.md`），细则见 §9.2�
    - 验证在解码 manifest 之前，对原始字节进行。可信公钥由宿主内置，不从 manifest 或网络获取；允许多把以便轮换：只要 `trusted` 中有一把同算法的 key 能通过密码学验证即成功，与顺序无关；`trusted` 为空、缺少签名或验证失败都拒绝整份 manifest，不回退到未签名。D5 卡为新旧 key 重叠期与已撤下的 key 各写用例。
    - Rust 宿主直接依赖 crate；Node 宿主通过 `manifest-wasm` 与 `@manifest/runtime` 调用 `sign` / `verifySign`。downloader 的命令行开关在 D5 卡中确定。
 5. **限制：** D5 完成前，`authoritative` 只表示"内嵌在 manifest 中"，宿主不验证签名。签名不防回滚，即重放更早的已签名 manifest；需要时另行设计。
+
+**2026-11-10 D5 细化。** 以下补全上面留给 D5 卡的决定。
+
+1. **实现：** 选 `minisign` 0.10.0。`minisign-verify` 只能验证，满足不了 generator 的签名。它在 `wasm32-unknown-unknown` 上经 `getrandom` 的 `wasm_js` 取随机数。原生目标会带上 `rpassword` 与按路径读写的辅助函数，`manifest-signature` 都不调用：先判断私钥是否加密再解密，从不交互读取口令，也不读写文件。
+   - wasm 实测（O-8 的方法，Node v26.12.1）：raw 1,962,057 B，gzip 658,610 B（预算 803,226 B），`initSync` 五次 2.432、2.514、2.459、2.538、9.029 ms，中位数 2.514 ms（预算 10 ms）。Node 下用加密私钥签名约 130 ms（含 scrypt），验证约 2 ms。
+2. **文本格式：** 公钥接受 `.pub` 文件内容或其中的 base64 一行；私钥是 `.key` 文件内容；签名是 `.minisig` 文件内容。加密私钥必须给口令，未加密私钥给了口令也报错（与 minisign 一致）。minisign 0.12 工具生成的未加密私钥（`-W`）校验和为零，crate 自带的解析会拒绝它，因此未加密私钥直接按字节解析、不核对校验和；损坏的私钥只会产生无法验证的签名，generator 的自检会发现。
+3. **签名：** 带固定的 trusted comment 与 untrusted comment，不含时间（wasm 中没有系统时间，manifest 自身有 `updated_at`）。签名含随机数，同一输入每次得到不同签名，都能验证；一致性测试对签名做往返检验，验证用固定 fixture。
+4. **验证：** `trusted` 为空报 `no_trusted_keys`。按签名中的 key ID 找可信公钥，没有同 ID 的报 `untrusted_key`；有则同时验证签名与 trusted comment 的全局签名，都通过才成功，否则报 `verification_failed`。只接受 prehashed（`ED`）签名，旧式签名按验证失败处理。
+5. **错误：** `SignatureError` 用 snafu 定义，`code()`、`fields()` 稳定；`path()` 以函数参数命名。宿主一次解析多把公钥时自行定位为 `arg.trusted[<i>]`，wasm 适配层即如此。只有一种算法时不会出现算法不一致，第二种算法加入时再增加对应错误码。
+
+   | code                              | fields       | path                                                   |
+   | --------------------------------- | ------------ | ------------------------------------------------------ |
+   | `signature.invalid_public_key`    | `{}`         | `arg.public_key`；`verifySign` 中为 `arg.trusted[<i>]` |
+   | `signature.invalid_secret_key`    | `{}`         | `arg.secret_key`                                       |
+   | `signature.passphrase_required`   | `{}`         | `arg.passphrase`                                       |
+   | `signature.unexpected_passphrase` | `{}`         | `arg.passphrase`                                       |
+   | `signature.wrong_passphrase`      | `{}`         | `arg.passphrase`                                       |
+   | `signature.invalid_signature`     | `{}`         | `arg.signature`                                        |
+   | `signature.no_trusted_keys`       | `{}`         | `arg.trusted`                                          |
+   | `signature.untrusted_key`         | `{ key_id }` | `arg.signature`                                        |
+   | `signature.verification_failed`   | `{ key_id }` | `arg.signature`                                        |
+   | `signature.sign_failed`           | `{}`         | `arg.message`                                          |
+
+   `key_id` 与 minisign 显示的一致：小端读出的 16 位大写十六进制。
+
+6. **wasm 与 runtime：** `sign(algorithm, secretKey, passphrase: string | null, message: Uint8Array): string` 与 `verifySign(algorithm, trusted: string[], message: Uint8Array, signature: string): void`，参数都按原始字节；`SignatureAlgorithm` 由 schema generator 导出到 runtime 类型。
+7. **generator：** 配置见 §9.10 的 `signing`。
+   - 签名对象是写出的 `resources.json` 的字节，签名写为同目录的 `resources.json.minisig`。签名后先用配置的公钥验证，私钥与宿主内置的公钥不配对时本次失败。
+   - 跳过写入的条件增加一条：已有签名能以配置的公钥验证已有的 `resources.json`。写出顺序为快照、manifest、签名、summary，中断留下的不配对签名由下一次运行重写。
+   - 没有 `signing` 时不签名：已有的 `.minisig` 不再对应任何 manifest，视为需要重写，写出时删除它。
+   - 密钥对由维护者用 minisign 工具生成（`minisign -G`），本仓库不提供生成命令。
+8. **downloader：** 在解码 manifest 之前对原始字节验签。
+   - `--public-key <key>` 可重复，每个是一把可信公钥（base64 一行，与 `minisign -P` 相同）；`--signature <path|url>` 默认是 manifest 的路径或 URL 加 `.minisig`。
+   - 必须二选一：给出至少一个 `--public-key`，或显式 `--allow-unsigned` 跳过验证并打印警告；两者同时给出或都没有时报 `cli.invalid_args`。
+
+#### 内核分发的消费端边界（O-2 补充，2026-12-21）
+
+只保证我们负责的下载、校验、解包和复制到内核目录这一流程可靠，不防御安装后同权限主体有计划地篡改本地内容。签名对象仍只有发布的 manifest 原始字节。宿主在解码前验签，按 §5.1 区分摘要来源并核对实际下载内容。只有匹配的静态 `authoritative` 摘要能把官方签名与产物关联起来，`parsed` 不具备这一保证。
+
+以 clash-nyanpasu 为例，应用核对解包结果与最终副本，成功后才提交该槽位当前可执行文件的 SHA-256 与来源。归档摘要只用于本次取件。安装结束后不为每次安装保留签名对或原始归档。预检与启动只复算程序并比对本机记录，缺失或不符时提示重新安装，不用现场值覆盖记录。刷新清单、历史版本移出窗口或离线都不影响已确认的副本。
+
+特权服务独立负责跨权限收录。首次收录官方下载的新哈希时，服务用自己的公钥验证本次清单与签名，自行核对归档、解包和确认私库副本。普通进程提供的哈希不能授予执行权限。延后启用或清库后需重新获取可验证版本，或由管理员明确批准该槽位的具体文件。没有历史离线补证要求。服务与应用各自只保留当前记录，启动不重新验签。
+
+以上是消费端契约。下载器仍交付经策略校验的产物，安装、服务收录与启动由宿主实现，不增加 wire 字段、签名算法或 `manifest-core` 的 IO 职责。
 
 ### 9.2 D4 Clash Rust alpha 的版本来源（O-4）
 
@@ -1028,6 +1072,39 @@ D3 对真实上游生成的 manifest 约 68.7 KB，最深 12 层。可读性评�
    - 这是 2.0 内的契约新增（O-11），不认识 `json` 的消费者按未知 parser 处理（G8）。
    - clash-rs alpha 的两个 part 改用它：`stable` 为 `{ pointer: "/tag_name", pattern: "^v?([0-9].*)$" }`，`commit` 为 `{ pointer: "/sha", pattern: "^([0-9a-f]{7})[0-9a-f]{33}$" }`。
 3. **generator 写出 `summary.md`：** 只从编译出的 manifest 生成，供审阅，不属于 wire 格式。每个 resource 一张表，每行一个变体与平台：产物名、版本（static 为 `latest` 与历史条数，remote 为 fallback 版本）、版本来源（static 历史，或 remote 每个 part 的 registry、artifact 与 parser 类型）、`artifact_checksum_kind` 得到的 kind。它在 `resources.json` 之后以同样方式写出；跳过写入的条件增加一条：已有的 `summary.md` 与由已有 manifest 生成的内容相同。
+
+### 9.9 资源分类与平台无关产物（2026-11-10）
+
+clash-nyanpasu 除内核外还要分发 geodata 与 wintun。以下扩充 §9.4 的收录范围。
+
+1. **`category`：** `ResourceTemplate` 与 compiled `ResourceDefinition` 新增必填字段 `category`，是供宿主按类筛选的命名空间，例如 `core`、`geodata`。它不参与资源身份：resource key 仍在整个 manifest 内唯一，改变分类不等于改名。ID 采用 tag ID 的语法，UI 以它为翻译 key。`validate_manifest` 对非法 ID 报 `validate.ids`，`kind` 为 `category`，`reason` 只有 `invalid`，path 为 `R.category`。2.0 尚未发布（O-11），所以直接设为必填。
+2. **模板的 `any` 产物：** 模板变体的 `artifacts` 除平台外还接受 `any` 键，表示所有没有单独条目的平台。
+   - 只在模板中存在：编译时 `any` 展开为每个这样的平台，compiled manifest 仍只有平台键。选择、默认变体、计划、kind 与宿主语义都不变。
+   - 每个展开的平台照常渲染，内置变量 `{platform}` 得到各自的平台。
+   - 模板侧的错误 path 用作者写的键（`<V>.artifacts.any…`），多个平台得到的相同错误只报一次，与编译器对共享同一输入的产物的处理一致；`output.` 侧的 path 用展开后的平台。
+   - 不采用 compiled 侧的 `any` 键：选择、默认变体与 kind 都要增加回退规则，而且宿主看不到平台键时只能放弃该产物。展开带来的重复只在生成的 manifest 中。
+3. **geodata：** 新增三个 resource，`category` 为 `geodata`，与 clash-nyanpasu `scripts/src/prepare/check.ts` 下载的文件相同。三者互不替代，宿主同时需要，所以是三个 resource，而不是一个 resource 的三个变体。
+   - `geoip`：`geoip.dat`；`geosite`：`geosite.dat`；`country_mmdb`：`country.mmdb`；都来自 MetaCubeX/meta-rules-dat 每天重新发布的 `latest` release。
+   - 每个 resource 一个变体 `latest`，不带 tag；产物用 `any`，是绑定 `tag` 来源 `latest` 的 remote 产物，checksum 用 `github-release-assets`。
+   - 版本取 `github-api` 的 `releases/tags/latest`，`json` parser `{ pointer: "/published_at", pattern: "^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2})" }`，例如 `2026-11-10T04`。release 名称含空格、`published_at` 含 `:`，都不满足 `VersionLabel`；`latest` tag 本身不随发布移动（2026-11-10 核对仍指向 2026-06-05 的提交），提交 SHA 不能区分版本。
+   - 内核三个 resource 的 `category` 为 `core`。
+4. **wintun 暂不收录：** 它发布在 wintun.net，不是 GitHub release，generator 的抓取（§9.7 第 2 条）不覆盖；收录需要另行设计非 GitHub 的 release 来源。
+5. **viewer：** 显示每个产物所属的 category，并可按 category 筛选。
+
+### 9.10 generator 的配置与命令行（2026-11-10）
+
+模板、release 范围和签名都由维护者决定，不应写死在 generator 的代码里。generator 改为读取配置文件。
+
+1. **配置文件：** `packages/manifest-generator/manifest.config.ts`，默认导出 `defineConfig({ ... })`。`defineConfig` 与类型 `GeneratorConfig` 由 `@manifest/generator/config` 导出。配置由 Node 原生类型剥离直接导入，`pnpm run typecheck` 检查它的类型。原 `template.ts` 的内容（§9.4、§9.9 的内核与 geodata、最低系统、可选变体、历史条数、registry 与 mirror）整体移入该文件，成为默认配置。
+2. **字段：**
+   - `template`：作者写的模板，类型为 `ResourceManifestTemplate`；运行时由编译器严格解码，不另做校验。
+   - `out?`：输出目录，相对配置文件所在目录。
+   - `github?: { api?, tokenEnv? }`：REST API 根地址，默认 `https://api.github.com`；存放 token 的环境变量名，默认 `GITHUB_TOKEN`。token 仍只发往 `https://api.github.com`。
+   - `signing?: { algorithm, publicKey, secretKeyEnv, passphraseEnv? }`：算法、宿主内置的公钥、存放私钥文本与口令的环境变量名。
+   - 秘密只从环境变量读，配置中只写变量名。
+3. **命令行：** 用 `commander` 15.0.0 与 `@commander-js/extra-typings` 15.0.0 解析，选项有类型，`--help` 自动生成：`manifest-generate [-c, --config <path>] [-o, --out <dir>]`。`--config` 默认为当前目录下的 `manifest.config.ts`，`--out` 覆盖配置中的 `out`，两者都没有时报 `cli.invalid_args`。
+4. **加载与校验：** 配置在任何网络请求之前加载。默认导出不是对象、`template` 以外的字段类型不对时报 `config.invalid`，path 为 `config.<字段>`；配置了签名但对应环境变量为空时报 `config.missing_env`，path 为 `env.<变量名>`。
+5. **编程接口：** `generate(options)` 保留，测试仍注入模板、API 地址与时间；命令行把配置转换为同一组选项。
 
 ---
 

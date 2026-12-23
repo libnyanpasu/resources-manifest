@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import templateSchema from "@manifest/metadata/schema/template" with { type: "json" };
+import config from "./manifest.config.ts";
 
 const ajv = new Ajv2020({ allErrors: true });
 const validateTemplate = ajv.compile(templateSchema);
@@ -19,6 +20,7 @@ function authoredTemplate() {
     resources: {
       mihomo: {
         name: "Mihomo",
+        category: "core",
         registry: "github-release",
         source: { owner: "MetaCubeX", repo: "mihomo" },
         tags: { "channel:stable": { name: "Stable" } },
@@ -56,6 +58,13 @@ function authoredTemplate() {
     },
   };
 }
+
+test("the default config's template matches the template schema", () => {
+  assert.ok(
+    validateTemplate(config.template),
+    ajv.errorsText(validateTemplate.errors),
+  );
+});
 
 test("template schema accepts release sources and authored artifacts", () => {
   const template = authoredTemplate();

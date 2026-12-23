@@ -1,0 +1,18 @@
+[package]
+name = "manifest-signature"
+version = "0.1.0"
+edition.workspace = true
+description = "Signing and verification of published manifest bytes"
+license.workspace = true
+
+[dependencies]
+ct-codecs.workspace = true
+minisign.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+snafu.workspace = true
+specta.workspace = true
+strum.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

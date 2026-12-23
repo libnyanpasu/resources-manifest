@@ -35,9 +35,11 @@ pub struct RuntimeErrorShape<Fields> {
     pub fields: Fields,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::Display, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ValidateIdsKind {
+    Category,
     Tag,
     Variant,
 }
@@ -45,21 +47,13 @@ pub enum ValidateIdsKind {
 impl ValidateIdsKind {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Tag => "tag",
-            Self::Variant => "variant",
-        }
+        self.into()
     }
 }
 
-impl std::fmt::Display for ValidateIdsKind {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::Display, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ValidateIdsReason {
     Invalid,
     Duplicate,
@@ -68,21 +62,13 @@ pub enum ValidateIdsReason {
 impl ValidateIdsReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Invalid => "invalid",
-            Self::Duplicate => "duplicate",
-        }
+        self.into()
     }
 }
 
-impl std::fmt::Display for ValidateIdsReason {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::Display, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ExpandTagReason {
     Unknown,
     Mismatch,
@@ -91,21 +77,13 @@ pub enum ExpandTagReason {
 impl ExpandTagReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Unknown => "unknown",
-            Self::Mismatch => "mismatch",
-        }
+        self.into()
     }
 }
 
-impl std::fmt::Display for ExpandTagReason {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::Display, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ResolveDefaultReason {
     Missing,
     Unknown,
@@ -115,22 +93,13 @@ pub enum ResolveDefaultReason {
 impl ResolveDefaultReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Missing => "missing",
-            Self::Unknown => "unknown",
-            Self::UnsupportedPlatform => "unsupported_platform",
-        }
+        self.into()
     }
 }
 
-impl std::fmt::Display for ResolveDefaultReason {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::Display, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ResolveReferenceKind {
     Registry,
 }
@@ -138,20 +107,13 @@ pub enum ResolveReferenceKind {
 impl ResolveReferenceKind {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Registry => "registry",
-        }
+        self.into()
     }
 }
 
-impl std::fmt::Display for ResolveReferenceKind {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::Display, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ReadHistoryReason {
     LatestMissing,
     Duplicate,
@@ -160,21 +122,13 @@ pub enum ReadHistoryReason {
 impl ReadHistoryReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::LatestMissing => "latest_missing",
-            Self::Duplicate => "duplicate",
-        }
+        self.into()
     }
 }
 
-impl std::fmt::Display for ReadHistoryReason {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::Display, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum VersionPartsReason {
     Count,
     Name,
@@ -184,17 +138,7 @@ pub enum VersionPartsReason {
 impl VersionPartsReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Count => "count",
-            Self::Name => "name",
-            Self::Unreferenced => "unreferenced",
-        }
-    }
-}
-
-impl std::fmt::Display for VersionPartsReason {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(self.as_str())
+        self.into()
     }
 }
 
