@@ -143,6 +143,9 @@ with `workspace = true`. Check dependency changes with `cargo tree`.
 - Implement standard traits (`FromStr`, `Display`, `From`, `TryFrom`) when their
   semantics fit. Derive only traits whose behavior is meaningful. Pair `len()`
   with `is_empty()` and options structs with an appropriate `Default`.
+- Derive enum variant lists and string or tag conversions with `strum` (for
+  example, `VariantArray`, `IntoStaticStr`, `EnumString`, or `Display`). Do not
+  hand-write variant arrays or conversion tables, including in tests.
 - Introduce traits for real generic consumers, extension methods, or narrow
   injected boundaries. Do not define a trait merely to group functions.
 

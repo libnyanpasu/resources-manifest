@@ -410,11 +410,10 @@ fn kind_case(input: Value) -> Value {
             version: input["version"].as_str(),
             source: source.as_ref(),
             mirror,
-            checksum_mode: match input["checksum_mode"].as_str() {
-                None | Some("remote") => ChecksumMode::Remote,
-                Some("snapshot") => ChecksumMode::Snapshot,
-                other => panic!("unknown checksum_mode {other:?}"),
-            },
+            checksum_mode: input["checksum_mode"]
+                .as_str()
+                .map(|mode| mode.parse::<ChecksumMode>().expect("known checksum_mode"))
+                .unwrap_or_default(),
         },
         &limits,
     );

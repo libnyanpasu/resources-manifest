@@ -191,9 +191,13 @@ impl Type for ManifestVersion {
     Deserialize,
     JsonSchema,
     Type,
+    strum::IntoStaticStr,
+    strum::VariantArray,
 )]
+#[strum(serialize_all = "kebab-case")]
 pub enum SupportedPlatform {
     #[serde(rename = "windows-x86_64")]
+    #[strum(serialize = "windows-x86_64")]
     WindowsX86_64,
     #[serde(rename = "windows-arm64")]
     WindowsArm64,
@@ -210,14 +214,7 @@ pub enum SupportedPlatform {
 impl SupportedPlatform {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::WindowsX86_64 => "windows-x86_64",
-            Self::WindowsArm64 => "windows-arm64",
-            Self::LinuxAarch64 => "linux-aarch64",
-            Self::LinuxAmd64 => "linux-amd64",
-            Self::DarwinArm64 => "darwin-arm64",
-            Self::DarwinX64 => "darwin-x64",
-        }
+        self.into()
     }
 }
 
@@ -862,24 +859,9 @@ mod tests {
 
     #[test]
     fn platform_as_str_matches_serde_names() {
-        let all = [
-            SupportedPlatform::WindowsX86_64,
-            SupportedPlatform::WindowsArm64,
-            SupportedPlatform::LinuxAarch64,
-            SupportedPlatform::LinuxAmd64,
-            SupportedPlatform::DarwinArm64,
-            SupportedPlatform::DarwinX64,
-        ];
-        for platform in all {
-            // Exhaustive match: adding a platform fails to compile until it is listed above.
-            match platform {
-                SupportedPlatform::WindowsX86_64
-                | SupportedPlatform::WindowsArm64
-                | SupportedPlatform::LinuxAarch64
-                | SupportedPlatform::LinuxAmd64
-                | SupportedPlatform::DarwinArm64
-                | SupportedPlatform::DarwinX64 => {}
-            }
+        use strum::VariantArray as _;
+
+        for platform in SupportedPlatform::VARIANTS {
             assert_eq!(
                 serde_json::to_value(platform).unwrap(),
                 json!(platform.as_str())

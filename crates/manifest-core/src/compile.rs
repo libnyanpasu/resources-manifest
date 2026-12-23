@@ -30,8 +30,9 @@ use crate::{
 /// The version a remote artifact without a fallback is preflighted with.
 const PLACEHOLDER_VERSION: &str = "0";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum ReleaseSourceReason {
     /// The artifact names a release source the resource does not declare.
     Unknown,
@@ -42,15 +43,13 @@ pub enum ReleaseSourceReason {
 impl ReleaseSourceReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Unknown => "unknown",
-            Self::Kind => "kind",
-        }
+        self.into()
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::IntoStaticStr)]
 #[non_exhaustive]
+#[strum(serialize_all = "snake_case")]
 pub enum SnapshotReason {
     /// The snapshot has no records for a declared release source.
     Missing,
@@ -61,10 +60,7 @@ pub enum SnapshotReason {
 impl SnapshotReason {
     #[must_use]
     pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Missing => "missing",
-            Self::Kind => "kind",
-        }
+        self.into()
     }
 }
 

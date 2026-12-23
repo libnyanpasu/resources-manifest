@@ -27,6 +27,7 @@ snafu = "0.8"
 specta = { version = "^2.0.0-rc.25", features = ["derive"] }
 specta-serde = "0.0.12"
 specta-typescript = "0.0.12"
+strum = { version = "0.28", features = ["derive"] }
 wasm-bindgen = "=0.2.114"
 
 [profile.release]
