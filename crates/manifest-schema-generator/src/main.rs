@@ -65,7 +65,7 @@ impl SerdeShape {
 
     fn adjust(types: &mut Types) -> Result<(), FormatError> {
         let mut rewrites = 0;
-        types.iter_mut(|named| {
+        types.for_each_named_mut(|named| {
             if let Some(ty) = named.ty.as_mut() {
                 if matches!(
                     named.name.as_ref(),
@@ -132,6 +132,10 @@ impl SerdeShape {
     }
 
     fn adjust_field(field: &mut Field) {
+        // The runtime exports serialized plans. Keep Option fields required
+        // and nullable unless serde actually omits them. The unified format
+        // otherwise also accepts missing keys for deserialization.
+        field.attributes.remove("specta:nullable");
         if !field.attributes.contains_key(FIELD_SKIP_SERIALIZING_IF) {
             return;
         }
@@ -169,7 +173,7 @@ impl Format for SerdeShape {
 
 fn validate_f64(types: &Types) -> Result<(), FormatError> {
     let finite = FiniteF64::definition(&mut Types::default());
-    for named in types.into_sorted_iter() {
+    for named in types.iter_sorted() {
         let count = named
             .ty
             .as_ref()
@@ -455,7 +459,7 @@ fn export_runtime_typescript() -> Result<PathBuf, Box<dyn Error>> {
         .register::<RemoteResponseInput>()
         .register::<RenderedArtifact>()
         .register::<TemplateValue>();
-    types.iter_mut(|named| {
+    types.for_each_named_mut(|named| {
         if let Some(ty) = named.ty.as_mut() {
             SerdeShape::adjust_datatype(ty);
         }
@@ -469,7 +473,7 @@ fn export_runtime_typescript() -> Result<PathBuf, Box<dyn Error>> {
             &Typescript::default(),
             &types,
             types
-                .into_sorted_iter()
+                .iter_sorted()
                 .filter(|named| is_runtime_type(&named.module_path)),
             "",
         )
@@ -554,11 +558,11 @@ mod tests {
         let unrelated = Struct::named()
             .field("manifest_version", Field::new(Primitive::str.into()))
             .build();
-        NamedDataType::new("Unrelated", &mut types, |_, named| {
-            named.ty = Some(unrelated.clone());
-        });
+        let mut named = NamedDataType::new("Unrelated");
+        named.ty = Some(unrelated.clone());
+        types.declare(named);
         SerdeShape::adjust(&mut types).expect("rewrite the two manifest roots");
-        for named in types.into_unsorted_iter() {
+        for named in types.iter_unsorted() {
             if named.name == "Unrelated" {
                 assert_eq!(named.ty.as_ref(), Some(&unrelated));
             } else if matches!(
@@ -595,9 +599,9 @@ mod tests {
                     .contains("expected exactly 2 manifest_version rewrites")
             );
         }
-        NamedDataType::new("ResourceManifest", &mut types, |_, named| {
-            named.ty = Some(unrelated);
-        });
+        let mut named = NamedDataType::new("ResourceManifest");
+        named.ty = Some(unrelated);
+        types.declare(named);
         assert_eq!(
             SerdeShape::adjust(&mut types)
                 .expect_err("extra root must fail")
@@ -708,18 +712,18 @@ mod tests {
             .map_types(&types)
             .expect("current graph only uses FiniteF64");
         validate_f64(&Types::default()).expect("a graph without f64 is valid");
-        NamedDataType::new("ExtraFinite", &mut types, |types, named| {
-            named.ty = Some(
-                Struct::named()
-                    .field("value", Field::new(FiniteF64::definition(types)))
-                    .field(
-                        "optional",
-                        Field::new(<Option<FiniteF64>>::definition(types)),
-                    )
-                    .field("list", Field::new(<Vec<FiniteF64>>::definition(types)))
-                    .build(),
-            );
-        });
+        let mut named = NamedDataType::new("ExtraFinite");
+        named.ty = Some(
+            Struct::named()
+                .field("value", Field::new(FiniteF64::definition(&mut types)))
+                .field(
+                    "optional",
+                    Field::new(<Option<FiniteF64>>::definition(&mut types)),
+                )
+                .field("list", Field::new(<Vec<FiniteF64>>::definition(&mut types)))
+                .build(),
+        );
+        types.declare(named);
         let bindings = Typescript::default()
             .export(&types, SerdeShape::new())
             .expect("additional FiniteF64 usage sites are valid");
@@ -731,10 +735,11 @@ mod tests {
             "Value".into(),
             Variant::unnamed().field(Field::new(float.clone())).build(),
         ));
-        let generic = NamedDataType::new("GenericContainer", &mut types, |_, named| {
-            named.ty = Some(Primitive::str.into());
-        })
-        .reference(vec![(Generic::new("T".into()), float.clone())]);
+        let mut named = NamedDataType::new("GenericContainer");
+        named.ty = Some(Primitive::str.into());
+        let generic = types
+            .declare(named)
+            .reference(vec![(Generic::new("T".into()), float.clone())]);
         for ty in [
             float.clone(),
             DataType::Nullable(Box::new(List::new(float.clone()).into())),
@@ -750,27 +755,27 @@ mod tests {
             DataType::Reference(generic),
         ] {
             let mut invalid = types.clone();
-            NamedDataType::new("Unexpected", &mut invalid, |_, named| {
-                named.ty = Some(ty);
-            });
+            let mut named = NamedDataType::new("Unexpected");
+            named.ty = Some(ty);
+            invalid.declare(named);
             let error = shape
                 .map_types(&invalid)
                 .expect_err("extra f64 must fail before lossless remapping");
             assert!(error.to_string().contains("unexpected bare f64"), "{error}");
         }
         let mut impostor = types.clone();
-        NamedDataType::new("FiniteF64", &mut impostor, |_, named| {
-            named.module_path = "manifest_metadata".into();
-            named.ty = Some(float.clone());
-        });
+        let mut named = NamedDataType::new("FiniteF64");
+        named.module_path = "manifest_metadata".into();
+        named.ty = Some(float.clone());
+        impostor.declare(named);
         assert!(
             validate_f64(&impostor).is_err(),
             "the boundary must be identified by type identity"
         );
         let mut invalid = types;
-        NamedDataType::new("DefaultFloat", &mut invalid, |_, named| {
-            named.generics = vec![GenericDefinition::new("T".into(), Some(float))].into();
-        });
+        let mut named = NamedDataType::new("DefaultFloat");
+        named.generics = vec![GenericDefinition::new("T".into(), Some(float))].into();
+        invalid.declare(named);
         assert!(
             validate_f64(&invalid).is_err(),
             "generic defaults must be checked"

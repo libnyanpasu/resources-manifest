@@ -50,7 +50,7 @@ downloads on github.com do not allow cross-origin reads.
 
 [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) builds the
 page on pushes to `main` that touch the viewer, the runtime, the metadata
-package or the Rust crates, and on manual dispatch. It installs Rust 1.95.0
+package or the Rust crates, and on manual dispatch. It installs Rust 1.100.0
 with the wasm target and the wasm-bindgen CLI version locked in `Cargo.lock`,
 runs `pnpm run build:site`, and deploys the packaged site to GitHub Pages.
 Every successful publication also invokes this workflow, even when the branch

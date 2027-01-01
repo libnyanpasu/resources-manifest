@@ -111,7 +111,7 @@ another checkout as an incidental workaround. Reduce concurrent reads/build jobs
 and distinguish host repair from a source fix. A successful fallback-toolchain
 build does not count as validation on the required version.
 
-Use `RUSTUP_TOOLCHAIN=1.95.0`, an empty `CARGO_BUILD_RUSTC_WRAPPER`, and
+Use `RUSTUP_TOOLCHAIN=1.100.0`, an empty `CARGO_BUILD_RUSTC_WRAPPER`, and
 `CARGO_INCREMENTAL=0` for prescribed verification. These are per-process settings,
 not a repository toolchain pin; no `rust-toolchain.toml` exists today.
 
