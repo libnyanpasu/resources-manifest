@@ -79,7 +79,7 @@ parity. Avoid concurrent heavy builds; limit Cargo jobs when resources are tight
 Use the prescribed verification environment in PowerShell:
 
 ```powershell
-$env:RUSTUP_TOOLCHAIN = "1.95.0"
+$env:RUSTUP_TOOLCHAIN = "1.100.0"
 $env:CARGO_BUILD_RUSTC_WRAPPER = ""
 $env:CARGO_INCREMENTAL = "0"
 $env:CARGO_BUILD_JOBS = "2"

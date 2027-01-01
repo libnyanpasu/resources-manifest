@@ -47,7 +47,7 @@ viewer is checked by its own `svelte-check` under `pnpm run typecheck`.
 - Node.js >= 24.2, using native TypeScript type stripping and `import.meta.main`.
 - pnpm at the version pinned by root `package.json` (`pnpm@12.17.0`).
 - A Rust toolchain supporting edition 2024 and the locked dependencies. There is
-  currently no `rust-toolchain.toml`; prescribed verification uses Rust 1.95.0.
+  currently no `rust-toolchain.toml`; prescribed verification uses Rust 1.100.0.
 - The selected toolchain's `wasm32-unknown-unknown` target and a wasm-bindgen CLI
   matching `Cargo.lock` (currently 0.2.114). The build task checks this match.
 
@@ -63,14 +63,14 @@ Run from the repository root:
 
 ```sh
 pnpm install
-rustup target add wasm32-unknown-unknown --toolchain 1.95.0
-cargo +1.95.0 install wasm-bindgen-cli --version 0.2.114 --locked
+rustup target add wasm32-unknown-unknown --toolchain 1.100.0
+cargo +1.100.0 install wasm-bindgen-cli --version 0.2.114 --locked
 ```
 
 Use the verification environment in PowerShell:
 
 ```powershell
-$env:RUSTUP_TOOLCHAIN = "1.95.0"
+$env:RUSTUP_TOOLCHAIN = "1.100.0"
 $env:CARGO_BUILD_RUSTC_WRAPPER = ""
 $env:CARGO_INCREMENTAL = "0"
 $env:CARGO_BUILD_JOBS = "2"

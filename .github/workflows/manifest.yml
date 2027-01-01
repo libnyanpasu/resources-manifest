@@ -24,7 +24,7 @@ concurrency:
   group: manifest
   cancel-in-progress: false
 env:
-  RUSTUP_TOOLCHAIN: "1.95.0"
+  RUSTUP_TOOLCHAIN: "1.100.0"
   CARGO_INCREMENTAL: "0"
 
 jobs:

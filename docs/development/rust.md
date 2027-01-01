@@ -47,7 +47,7 @@ selection, crate-granularity import grouping, derive merging, and other custom
 rustfmt settings have not been adopted. Do not add configuration or unstable
 features merely to reproduce the reference.
 
-Use the prescribed Rust 1.95.0 environment when verifying this work; see
+Use the prescribed Rust 1.100.0 environment when verifying this work; see
 [Host toolchain caveat](workflow.md#host-toolchain-caveat). Rust files are outside
 Prettier's language support. Let rustfmt format expressions, imports, attributes,
 and `where` clauses; reserve `#[rustfmt::skip]` for justified manual alignment or
