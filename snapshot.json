@@ -1,10 +1,168 @@
 {
-  "observed_at": "2027-01-02T03:27:52.526Z",
+  "observed_at": "2027-01-02T13:36:24.260Z",
   "resources": {
     "clash_rs": {
       "stable": {
         "type": "history",
         "releases": [
+          {
+            "id": "507449183",
+            "tag": "v0.14.2",
+            "url": "https://api.github.com/repos/oxi-proxy/clash-rs/releases/507449183",
+            "published_at": "2027-01-02T09:36:45Z",
+            "assets": [
+              {
+                "id": "988804546",
+                "name": "LICENSE",
+                "digest": "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+                "updated_at": "2027-01-02T09:36:24Z"
+              },
+              {
+                "id": "988803066",
+                "name": "SHA256SUMS",
+                "digest": "sha256:6d6807799b7fedb07902eeb290336007849854801d6f208e7510623b4d7fc812",
+                "updated_at": "2027-01-02T09:36:03Z"
+              },
+              {
+                "id": "988803068",
+                "name": "clash-rs-aarch64-apple-darwin",
+                "digest": "sha256:c8e72557a53b8b841520f3b63cbdc466813ad6f7dc4abe50cc44d91725cb9177",
+                "updated_at": "2027-01-02T09:36:06Z"
+              },
+              {
+                "id": "988803064",
+                "name": "clash-rs-aarch64-pc-windows-msvc-static-crt.exe",
+                "digest": "sha256:bf53bb73e6868ac90b586bf11e4cfc121a618995f84a5f2e2b059bb588d371de",
+                "updated_at": "2027-01-02T09:36:18Z"
+              },
+              {
+                "id": "988803067",
+                "name": "clash-rs-aarch64-pc-windows-msvc.exe",
+                "digest": "sha256:afa5dafa913a4192ce38d0086aecf68b105263d6bad2794f7078793e8c849ed2",
+                "updated_at": "2027-01-02T09:36:05Z"
+              },
+              {
+                "id": "988803062",
+                "name": "clash-rs-aarch64-unknown-linux-gnu",
+                "digest": "sha256:ff399abd37ebf45cbfc3025f56243a96f35281788b1c1eeb7db2117b6899f71b",
+                "updated_at": "2027-01-02T09:36:05Z"
+              },
+              {
+                "id": "988803145",
+                "name": "clash-rs-aarch64-unknown-linux-musl",
+                "digest": "sha256:4d78e60552eb38dac950b5cf5a9a30cdfd95ae873762b43cf5bd3572c0924e16",
+                "updated_at": "2027-01-02T09:36:06Z"
+              },
+              {
+                "id": "988803273",
+                "name": "clash-rs-armv7-unknown-linux-gnueabi",
+                "digest": "sha256:7f0f6e7f37b6ff79d7417fbb6685038a452a19d773d6efc5907b91c49a75aed2",
+                "updated_at": "2027-01-02T09:36:19Z"
+              },
+              {
+                "id": "988803307",
+                "name": "clash-rs-armv7-unknown-linux-gnueabihf",
+                "digest": "sha256:0273a30409ebf2a2eea8851a510aa57b8203733d27d9a1dec04d04ba1cfe9ff7",
+                "updated_at": "2027-01-02T09:36:08Z"
+              },
+              {
+                "id": "988803336",
+                "name": "clash-rs-armv7-unknown-linux-musleabihf",
+                "digest": "sha256:aafa37a98840257f20d7d413cee811dd5c5d4897f1759fb3f022c08b9c785448",
+                "updated_at": "2027-01-02T09:36:19Z"
+              },
+              {
+                "id": "988803349",
+                "name": "clash-rs-i686-pc-windows-msvc-static-crt.exe",
+                "digest": "sha256:0fef558af6a74bf5699f11228459b706cb9d597f8592e636c8c7a67217bac82f",
+                "updated_at": "2027-01-02T09:36:08Z"
+              },
+              {
+                "id": "988803500",
+                "name": "clash-rs-i686-pc-windows-msvc.exe",
+                "digest": "sha256:39fdf380306d21d2b0e337ce785d1fc63266d412baa82739c4a3fbe2772c1c3e",
+                "updated_at": "2027-01-02T09:36:10Z"
+              },
+              {
+                "id": "988803559",
+                "name": "clash-rs-i686-unknown-linux-gnu",
+                "digest": "sha256:52b6f8174d5c5b6879c18ebf4aacd91196f3a0ae5c7dcc0ffa846289d098f0c8",
+                "updated_at": "2027-01-02T09:36:11Z"
+              },
+              {
+                "id": "988803635",
+                "name": "clash-rs-i686-unknown-linux-musl",
+                "digest": "sha256:f7308fa094d0c0da581fdafec3ae739e78039b2f70e3dd2add135db65009286b",
+                "updated_at": "2027-01-02T09:36:12Z"
+              },
+              {
+                "id": "988803756",
+                "name": "clash-rs-mips-unknown-linux-musl",
+                "digest": "sha256:416e930a3b7fc9c7f8420ac52537a2007ee6b830056da13c6fd2bbf46801a1c5",
+                "updated_at": "2027-01-02T09:36:13Z"
+              },
+              {
+                "id": "988803801",
+                "name": "clash-rs-mipsel-unknown-linux-musl",
+                "digest": "sha256:452fd2adc7590908b1c1ad438c68003aa4e80b73b31cde542316d5e8241df7eb",
+                "updated_at": "2027-01-02T09:36:14Z"
+              },
+              {
+                "id": "988803881",
+                "name": "clash-rs-riscv64gc-unknown-linux-gnu",
+                "digest": "sha256:c3fc8d8b2b35118367b027dd151aa3e4c65c1891e8cf08d6dbecdf151e20e558",
+                "updated_at": "2027-01-02T09:36:26Z"
+              },
+              {
+                "id": "988803946",
+                "name": "clash-rs-x86_64-apple-darwin",
+                "digest": "sha256:1cbef619a69a0bd51819cae8f7df6600db49121c5d98c337f07d8eed5cadede6",
+                "updated_at": "2027-01-02T09:36:17Z"
+              },
+              {
+                "id": "988804138",
+                "name": "clash-rs-x86_64-pc-windows-msvc-static-crt.exe",
+                "digest": "sha256:b043f9496b23f4e160433c3fe4041604c1702c2aa559ccac8ed8de20f506f941",
+                "updated_at": "2027-01-02T09:36:20Z"
+              },
+              {
+                "id": "988804200",
+                "name": "clash-rs-x86_64-pc-windows-msvc.exe",
+                "digest": "sha256:2213c8f645e91c00e016b3c53cc21db2be548f68ae8e897bd64a3def8d4093f2",
+                "updated_at": "2027-01-02T09:36:20Z"
+              },
+              {
+                "id": "988804239",
+                "name": "clash-rs-x86_64-unknown-freebsd",
+                "digest": "sha256:f188b8796fa34cbd33490f02c05f1c869f18e14699a208ba475c3d1f7ac600cb",
+                "updated_at": "2027-01-02T09:36:32Z"
+              },
+              {
+                "id": "988804244",
+                "name": "clash-rs-x86_64-unknown-linux-gnu",
+                "digest": "sha256:08845bddf03751535cfe5734d2b421708a02cbcf8f885be976b3c6dfe506d205",
+                "updated_at": "2027-01-02T09:36:33Z"
+              },
+              {
+                "id": "988804327",
+                "name": "clash-rs-x86_64-unknown-linux-gnu-static-crt",
+                "digest": "sha256:566d5286264f55a1cc2bbbfdd2e8b96f4cd8591a3c6ac5571f36e25d6d9bd5e7",
+                "updated_at": "2027-01-02T09:36:23Z"
+              },
+              {
+                "id": "988804350",
+                "name": "clash-rs-x86_64-unknown-linux-musl",
+                "digest": "sha256:399734413972118c2be8e0d0412787004508c6e88a51b7e269544772b8b20dc1",
+                "updated_at": "2027-01-02T09:36:44Z"
+              },
+              {
+                "id": "988804493",
+                "name": "version.txt",
+                "digest": "sha256:232cca15f9cab0453d820d20649067576ec18d279ce3b1dc6d2931d1eb638721",
+                "updated_at": "2027-01-02T09:36:23Z"
+              }
+            ]
+          },
           {
             "id": "496859006",
             "tag": "v0.14.1",
@@ -1122,328 +1280,170 @@
                 "updated_at": "2026-12-04T02:34:05Z"
               }
             ]
-          },
-          {
-            "id": "445454128",
-            "tag": "v0.10.12",
-            "url": "https://api.github.com/repos/oxi-proxy/clash-rs/releases/445454128",
-            "published_at": "2026-11-14T17:07:24Z",
-            "assets": [
-              {
-                "id": "748174703",
-                "name": "LICENSE",
-                "digest": "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-                "updated_at": "2026-11-14T17:07:23Z"
-              },
-              {
-                "id": "748174374",
-                "name": "clash-rs-aarch64-apple-darwin",
-                "digest": "sha256:f14e486b050d6bba31cfab91f6b34e15b129620db24b62f176b8a7543dc73fca",
-                "updated_at": "2026-11-14T17:07:19Z"
-              },
-              {
-                "id": "748174379",
-                "name": "clash-rs-aarch64-apple-darwin-static-crt",
-                "digest": "sha256:19c22e75f690d0749ab97b57e5f6014ed547eaad0396fc7edf38770e9d1e0cad",
-                "updated_at": "2026-11-14T17:07:19Z"
-              },
-              {
-                "id": "748174378",
-                "name": "clash-rs-aarch64-pc-windows-msvc-static-crt.exe",
-                "digest": "sha256:805603edd50ef64cb9a83ff6d3af76a29fc018a86320c450fb3abf853577fd90",
-                "updated_at": "2026-11-14T17:07:19Z"
-              },
-              {
-                "id": "748174377",
-                "name": "clash-rs-aarch64-pc-windows-msvc.exe",
-                "digest": "sha256:c415a5d9a1e1604089d95744474db0efc44fdfc61937e1477abef0dbb3883270",
-                "updated_at": "2026-11-14T17:07:19Z"
-              },
-              {
-                "id": "748174376",
-                "name": "clash-rs-aarch64-unknown-linux-gnu",
-                "digest": "sha256:63560bdd279544b8715ef669b381ecedeb2c5694cb2ec2584d3beeb7490c8567",
-                "updated_at": "2026-11-14T17:07:19Z"
-              },
-              {
-                "id": "748174435",
-                "name": "clash-rs-aarch64-unknown-linux-musl",
-                "digest": "sha256:e94af84fb12c41873fea46a0196ae48b7d41d504f5d5e7abe0ed5643138e8828",
-                "updated_at": "2026-11-14T17:07:20Z"
-              },
-              {
-                "id": "748174445",
-                "name": "clash-rs-armv7-unknown-linux-gnueabi",
-                "digest": "sha256:119338c7429b759ebc037f9fc3075cbf8b9864a5edec8caaa4c81b9953ab0813",
-                "updated_at": "2026-11-14T17:07:20Z"
-              },
-              {
-                "id": "748174443",
-                "name": "clash-rs-armv7-unknown-linux-gnueabihf",
-                "digest": "sha256:ada28f604cabad993f01d62e2d9cf619cdb1a04877edbc73433fb5b8c0dbf124",
-                "updated_at": "2026-11-14T17:07:20Z"
-              },
-              {
-                "id": "748174442",
-                "name": "clash-rs-armv7-unknown-linux-musleabihf",
-                "digest": "sha256:04e4b1ff4f4a7fd9f83892b1135ce77a390fc6b82bc7a51bf2febd8e9be09f97",
-                "updated_at": "2026-11-14T17:07:20Z"
-              },
-              {
-                "id": "748174452",
-                "name": "clash-rs-i686-pc-windows-msvc-static-crt.exe",
-                "digest": "sha256:d1d5866baa3dee908a1c492b7bea206519565d9cd3651ee92459b47ac20135ca",
-                "updated_at": "2026-11-14T17:07:20Z"
-              },
-              {
-                "id": "748174503",
-                "name": "clash-rs-i686-pc-windows-msvc.exe",
-                "digest": "sha256:ed75bcab40455e3023c92e9a5f061ec836c99693e200ab8b987b0634c6124455",
-                "updated_at": "2026-11-14T17:07:21Z"
-              },
-              {
-                "id": "748174511",
-                "name": "clash-rs-i686-unknown-linux-gnu",
-                "digest": "sha256:5f303a13c28a1222a0850d1151380476a33be9b5d4f1047eddf7b887ecc78d80",
-                "updated_at": "2026-11-14T17:07:22Z"
-              },
-              {
-                "id": "748174519",
-                "name": "clash-rs-i686-unknown-linux-musl",
-                "digest": "sha256:10510c9d99196a3e8a2d897ccdc4a7f1c0edf94f9f836231b0b66cfe6e66dc7c",
-                "updated_at": "2026-11-14T17:07:21Z"
-              },
-              {
-                "id": "748174521",
-                "name": "clash-rs-mips-unknown-linux-musl",
-                "digest": "sha256:0de0940e0a98ee3d5e96ab4a920879946c7b381892ef525809776f5cd792800c",
-                "updated_at": "2026-11-14T17:07:22Z"
-              },
-              {
-                "id": "748174520",
-                "name": "clash-rs-mipsel-unknown-linux-musl",
-                "digest": "sha256:5fd68e37fc217b7b74d2763eb7cb53acd9a025d1763b7b05219766f6988863e2",
-                "updated_at": "2026-11-14T17:07:21Z"
-              },
-              {
-                "id": "748174564",
-                "name": "clash-rs-riscv64gc-unknown-linux-gnu",
-                "digest": "sha256:6072d2e13124c0093ff6aa269ba5d2b8b3cedd29ef7ded3b71216be5d8b6a782",
-                "updated_at": "2026-11-14T17:07:22Z"
-              },
-              {
-                "id": "748174571",
-                "name": "clash-rs-x86_64-apple-darwin",
-                "digest": "sha256:fc0aac0e5e4415539ed6420cc2bf9abde04e9234bc10e0ecdaf8e1c6d67cc2e4",
-                "updated_at": "2026-11-14T17:07:22Z"
-              },
-              {
-                "id": "748174580",
-                "name": "clash-rs-x86_64-apple-darwin-static-crt",
-                "digest": "sha256:ec8cebb7cbf504f2f98d42b37fe91b9402bee0b0533812ecfdae8481a7e94e1c",
-                "updated_at": "2026-11-14T17:07:23Z"
-              },
-              {
-                "id": "748174586",
-                "name": "clash-rs-x86_64-pc-windows-msvc-static-crt.exe",
-                "digest": "sha256:59020b921bae6c1b7e2ac25afd3a64934e2902114da32a4ccb40d64d1905b00b",
-                "updated_at": "2026-11-14T17:07:23Z"
-              },
-              {
-                "id": "748174594",
-                "name": "clash-rs-x86_64-pc-windows-msvc.exe",
-                "digest": "sha256:f240565b4f96e1bece427af88b4436149b9858005a2b4e87db943cf0405cb2a0",
-                "updated_at": "2026-11-14T17:07:23Z"
-              },
-              {
-                "id": "748174628",
-                "name": "clash-rs-x86_64-unknown-freebsd",
-                "digest": "sha256:f7175b0d7a1fa316023703329c360ddabeec69a882bee2f5174b65535bf178d3",
-                "updated_at": "2026-11-14T17:07:23Z"
-              },
-              {
-                "id": "748174632",
-                "name": "clash-rs-x86_64-unknown-linux-gnu",
-                "digest": "sha256:1df38d5ba091b09054e8676fde5d6d155252fd15a37f67a0cf13cea36b1b8a21",
-                "updated_at": "2026-11-14T17:07:24Z"
-              },
-              {
-                "id": "748174636",
-                "name": "clash-rs-x86_64-unknown-linux-gnu-static-crt",
-                "digest": "sha256:12246d7178636baab7c71e07e937d46ef533ca5fba1c1b55044dd6b6e689f22f",
-                "updated_at": "2026-11-14T17:07:24Z"
-              },
-              {
-                "id": "748174699",
-                "name": "clash-rs-x86_64-unknown-linux-musl",
-                "digest": "sha256:9d2d663f921232b7f0d5bb3eb9a385d3655022da38c0ab17cc37e7bfec88527c",
-                "updated_at": "2026-11-14T17:07:24Z"
-              }
-            ]
           }
         ]
       },
       "alpha": {
         "type": "tag",
         "release": {
-          "id": "507167648",
+          "id": "507626335",
           "tag": "latest",
-          "url": "https://api.github.com/repos/oxi-proxy/clash-rs/releases/507167648",
-          "published_at": "2027-01-02T02:49:31Z",
+          "url": "https://api.github.com/repos/oxi-proxy/clash-rs/releases/507626335",
+          "published_at": "2027-01-02T13:07:38Z",
           "assets": [
             {
-              "id": "987249346",
+              "id": "989732883",
               "name": "LICENSE",
               "digest": "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-              "updated_at": "2027-01-02T02:49:19Z"
+              "updated_at": "2027-01-02T13:07:25Z"
             },
             {
-              "id": "987247804",
+              "id": "989730480",
               "name": "SHA256SUMS",
-              "digest": "sha256:ac0ce3adead8e141e0d67b3a3eef5e5a3d466987ba5ea29d0fe8e70102952cbc",
-              "updated_at": "2027-01-02T02:48:53Z"
+              "digest": "sha256:cd129f1a87f9f3a6e7d81c20416d5459f6423a4c69c3d8f564659283d47df18a",
+              "updated_at": "2027-01-02T13:06:52Z"
             },
             {
-              "id": "987247803",
+              "id": "989730488",
               "name": "clash-rs-aarch64-apple-darwin",
-              "digest": "sha256:52ffdf2832bb41e4438e201a7976ee66e5fa64fa88ae68981f0686b65f1a1230",
-              "updated_at": "2027-01-02T02:49:10Z"
+              "digest": "sha256:942e3b89563bab601fca58c9bdc3dc8a563aea6628001ca0ba7c89e901dc45b0",
+              "updated_at": "2027-01-02T13:06:53Z"
             },
             {
-              "id": "987247799",
+              "id": "989730487",
               "name": "clash-rs-aarch64-pc-windows-msvc-static-crt.exe",
-              "digest": "sha256:e22d00f5a2734dc04d570ee477bf9e8f7f136b1a58d1076ae3248a0aaa175fff",
-              "updated_at": "2027-01-02T02:48:55Z"
+              "digest": "sha256:cba1b12ac0f9cffa675ec3d19b7dd35c7dcb076c8194e2d7b7a5a33ae163f78d",
+              "updated_at": "2027-01-02T13:07:07Z"
             },
             {
-              "id": "987247791",
+              "id": "989730483",
               "name": "clash-rs-aarch64-pc-windows-msvc.exe",
-              "digest": "sha256:b95526ed7567caafa81b5a0c9425632ea5621bfd1f4aecf2878dc3e5eeafa76c",
-              "updated_at": "2027-01-02T02:48:54Z"
+              "digest": "sha256:906ae1777bbfae3bb843fff4a123e0a04df6ea7dd96f41fe3bf01d37411f44eb",
+              "updated_at": "2027-01-02T13:06:53Z"
             },
             {
-              "id": "987247798",
+              "id": "989730484",
               "name": "clash-rs-aarch64-unknown-linux-gnu",
-              "digest": "sha256:cae22801b1cea89d15934ea6050e9328bc63f971db8d1fa7e3a9c665f551ba10",
-              "updated_at": "2027-01-02T02:48:55Z"
+              "digest": "sha256:d8bccad1be4b84ad3145e3bfb6542e33aedd3f1d894a18548c38ccf923e105c8",
+              "updated_at": "2027-01-02T13:07:07Z"
             },
             {
-              "id": "987247835",
+              "id": "989730541",
               "name": "clash-rs-aarch64-unknown-linux-musl",
-              "digest": "sha256:aad0a00792f5d545f801cef19d6d819cc1f98208237060aeea945c2034a3b27c",
-              "updated_at": "2027-01-02T02:48:55Z"
+              "digest": "sha256:6f9c42ddf11b72b7dbb5e074670f94744cc97767f9811179f793ead19d2786f8",
+              "updated_at": "2027-01-02T13:07:05Z"
             },
             {
-              "id": "987247907",
+              "id": "989730646",
               "name": "clash-rs-armv7-unknown-linux-gnueabi",
-              "digest": "sha256:db829ad8c7db30d981d2524de9ebb7c1d35471600bd3460e57ac0c5c8d42d21c",
-              "updated_at": "2027-01-02T02:49:13Z"
+              "digest": "sha256:8e8a35aa79fb16ebd5ddb22877fcd488bb00d6c13fcff3116cc5a9fe0e020cfc",
+              "updated_at": "2027-01-02T13:07:07Z"
             },
             {
-              "id": "987247945",
+              "id": "989730700",
               "name": "clash-rs-armv7-unknown-linux-gnueabihf",
-              "digest": "sha256:7192b3045285d0359305d1d828d66ec7abbebcd361ac8e5396e15f84f1d59ddd",
-              "updated_at": "2027-01-02T02:48:57Z"
+              "digest": "sha256:c801800e63bcc96ab0228667f5dc70394a0c665123d2fe76af74538b66db6dc6",
+              "updated_at": "2027-01-02T13:07:00Z"
             },
             {
-              "id": "987247969",
+              "id": "989731237",
               "name": "clash-rs-armv7-unknown-linux-musleabihf",
-              "digest": "sha256:ccebcabf7aec5d95778ccdddfdcaec304c58db41e93bc761651945911ade39a1",
-              "updated_at": "2027-01-02T02:49:10Z"
+              "digest": "sha256:4e45b2d670861f6a3dfb1be6e10a4f53bd20c4ed1cffb858997b052128d13a53",
+              "updated_at": "2027-01-02T13:07:02Z"
             },
             {
-              "id": "987247971",
+              "id": "989731405",
               "name": "clash-rs-i686-pc-windows-msvc-static-crt.exe",
-              "digest": "sha256:2547e5bd6524e8347f06d8bd8f0ad8dc8a3b514c475b5adb776a2172bb61c9e0",
-              "updated_at": "2027-01-02T02:48:57Z"
+              "digest": "sha256:f7bf7a5eebce2ca5eeaebe28edd8f7e5fcc6a1ade343ea94964b98c6d8fada4f",
+              "updated_at": "2027-01-02T13:07:04Z"
             },
             {
-              "id": "987248091",
+              "id": "989731519",
               "name": "clash-rs-i686-pc-windows-msvc.exe",
-              "digest": "sha256:d11cf2ba1d1659619d517b8e9f12b2936cac08e568e48bea819cd4349e0d4ee0",
-              "updated_at": "2027-01-02T02:48:59Z"
+              "digest": "sha256:27b4f552ddc83c571c0c4fa5d32ea2a849a53e5075d64bc7bf4d45b468c49572",
+              "updated_at": "2027-01-02T13:07:06Z"
             },
             {
-              "id": "987248121",
+              "id": "989731553",
               "name": "clash-rs-i686-unknown-linux-gnu",
-              "digest": "sha256:f40196014989536549d030f3e06832a1039e7989f2deadd1ce69d6f882ff0506",
-              "updated_at": "2027-01-02T02:49:12Z"
+              "digest": "sha256:fde44a4c5f23b1e4c421a5a8743f1bfc0d97304ccc830c6869fe8d5bdba1b6b5",
+              "updated_at": "2027-01-02T13:07:21Z"
             },
             {
-              "id": "987248187",
+              "id": "989731678",
               "name": "clash-rs-i686-unknown-linux-musl",
-              "digest": "sha256:8ced95c84ce812c0997f03158e2c7d07c8de52161e611d608a1983ff299badc8",
-              "updated_at": "2027-01-02T02:49:13Z"
+              "digest": "sha256:e39b11c43b534e6b8085a4620f516337630a03386aded908e4acd1b889967b7c",
+              "updated_at": "2027-01-02T13:07:25Z"
             },
             {
-              "id": "987248785",
+              "id": "989731731",
               "name": "clash-rs-mips-unknown-linux-musl",
-              "digest": "sha256:c1d7f5dc2cc81d585b3bb4e9c4659995d1ca6a32d94a606f408b7ccaf8f9261d",
-              "updated_at": "2027-01-02T02:49:12Z"
+              "digest": "sha256:876431271741f221ed3ecaa529ca5585e4ae6eab18ef9981711fe188840bb140",
+              "updated_at": "2027-01-02T13:07:20Z"
             },
             {
-              "id": "987248829",
+              "id": "989731740",
               "name": "clash-rs-mipsel-unknown-linux-musl",
-              "digest": "sha256:2d9c953bf3cbbf960e8d34088c2966ef7b5cfaf7e8158bdef333e3208551ae1f",
-              "updated_at": "2027-01-02T02:49:14Z"
+              "digest": "sha256:1e83e4a5c392e8da72773f1646a3a04248905c053803995a9a0db1dcd1c86dec",
+              "updated_at": "2027-01-02T13:07:10Z"
             },
             {
-              "id": "987248935",
+              "id": "989731756",
               "name": "clash-rs-riscv64gc-unknown-linux-gnu",
-              "digest": "sha256:61e68655ed4d1d9fb81b0f0bc1a9af1a4b17d265291cf22dc08b071e924f9d6d",
-              "updated_at": "2027-01-02T02:49:15Z"
+              "digest": "sha256:e133ba12e966f4c6b4edac18e24f7d40618fa719c2e99bd8ebf941fcf1f30668",
+              "updated_at": "2027-01-02T13:07:16Z"
             },
             {
-              "id": "987248966",
+              "id": "989731943",
               "name": "clash-rs-x86_64-apple-darwin",
-              "digest": "sha256:5356d2214f6d3891c73476e682c59fa71fead340f3313f048197738c77a99dc7",
-              "updated_at": "2027-01-02T02:49:15Z"
+              "digest": "sha256:bd76e7d990a9860b39539e959f036c058ecefc67652f12daba52b4371a439cb6",
+              "updated_at": "2027-01-02T13:07:24Z"
             },
             {
-              "id": "987248995",
+              "id": "989732326",
               "name": "clash-rs-x86_64-pc-windows-msvc-static-crt.exe",
-              "digest": "sha256:18df3d0eb8a77563ccee4f60f628436b4f3622648aa7cbbfa428a7dfaf1b9738",
-              "updated_at": "2027-01-02T02:49:16Z"
+              "digest": "sha256:5d33ccb73090387217abbf1ee36f4fbf8c96fb55566937f50a37cebe6f2fafd1",
+              "updated_at": "2027-01-02T13:07:18Z"
             },
             {
-              "id": "987249003",
+              "id": "989732513",
               "name": "clash-rs-x86_64-pc-windows-msvc.exe",
-              "digest": "sha256:2c78d02088eafc728eb97e7aa5a7decdf2623357cadd687678714424a3192334",
-              "updated_at": "2027-01-02T02:49:26Z"
+              "digest": "sha256:a43f35899fb6f8a7bba0dc679ae00166091e252f18a5857b9b2335a8dbe8873b",
+              "updated_at": "2027-01-02T13:07:22Z"
             },
             {
-              "id": "987249119",
+              "id": "989732620",
               "name": "clash-rs-x86_64-unknown-freebsd",
-              "digest": "sha256:548698c88b5f2ed0a9c36a1ae4f06025843807389bc733be0e100881c9fdb36d",
-              "updated_at": "2027-01-02T02:49:25Z"
+              "digest": "sha256:4179d54f6868be8cf78c4a3e11fff676a691a4470d42e0584a3af38d9d027b62",
+              "updated_at": "2027-01-02T13:07:21Z"
             },
             {
-              "id": "987249130",
+              "id": "989732724",
               "name": "clash-rs-x86_64-unknown-linux-gnu",
-              "digest": "sha256:7e715200e80b8f37603dc6145a578a39b26320277499c6612e1c77f6c0759ff2",
-              "updated_at": "2027-01-02T02:49:29Z"
+              "digest": "sha256:bafda1c37c1a73d011035055a8046a49b40077881ebbd80e7e28f49b47126cea",
+              "updated_at": "2027-01-02T13:07:24Z"
             },
             {
-              "id": "987249136",
+              "id": "989732750",
               "name": "clash-rs-x86_64-unknown-linux-gnu-static-crt",
-              "digest": "sha256:c01249a0007a2f59fe7363e51c42338de2335f38245eb36849aa3a76d405eed9",
-              "updated_at": "2027-01-02T02:49:18Z"
+              "digest": "sha256:562a061e82f28ee406c6b7fb944bfe3208ad89f417d5307d4727c2d2f84195cd",
+              "updated_at": "2027-01-02T13:07:28Z"
             },
             {
-              "id": "987249195",
+              "id": "989732752",
               "name": "clash-rs-x86_64-unknown-linux-musl",
-              "digest": "sha256:567e7146338d5a8008bbdf66bb424ddc6a8adf37bf5b2c722e2a2d7d437efdbd",
-              "updated_at": "2027-01-02T02:49:18Z"
+              "digest": "sha256:9565d31cff28a6e545f39e395e20195f0e0bebbb8fc14b4bcc83e9d4ee78b1a0",
+              "updated_at": "2027-01-02T13:07:37Z"
             },
             {
-              "id": "987249339",
+              "id": "989732880",
               "name": "version.txt",
-              "digest": "sha256:7129e0347864126ae9d3374bd0fb873d2e2988f04410ece535aec14c32d59cd0",
-              "updated_at": "2027-01-02T02:49:19Z"
+              "digest": "sha256:b8532b19d87ed2643a403a99f2f8e56e69da18663d3798ea7174c5866df8dc45",
+              "updated_at": "2027-01-02T13:07:25Z"
             }
           ]
         },
-        "version": "0.14.1-alpha+sha.700f0c2"
+        "version": "0.14.2-alpha+sha.a19f831"
       }
     },
     "meow": {
@@ -3829,172 +3829,172 @@
           "published_at": "2026-10-02T09:18:21Z",
           "assets": [
             {
-              "id": "977676420",
-              "name": "luci-app-meow_0.34.2-alpha.202612311102.387a890-1_all.ipk",
-              "digest": "sha256:af8d60475c69860058dadd8d2ea46ce1d7451c09c1b066c53dc4a67552edd4ea",
-              "updated_at": "2026-12-31T11:30:40Z"
+              "id": "989843894",
+              "name": "luci-app-meow_0.34.2-alpha.202701021302.d2c4699-1_all.ipk",
+              "digest": "sha256:fb7725055d090651acee46420c92cd43565f181f65aa09443a820a47cc39e0c7",
+              "updated_at": "2027-01-02T13:31:38Z"
             },
             {
-              "id": "977676575",
-              "name": "luci-app-meow_0.34.2-alpha.202612311102.387a890-1_all.ipk.sha256",
-              "digest": "sha256:be75af35dc32f3fed811a7216c53995aac41ac7fa1ebb4444eaa73c3591515da",
-              "updated_at": "2026-12-31T11:30:42Z"
+              "id": "989842767",
+              "name": "luci-app-meow_0.34.2-alpha.202701021302.d2c4699-1_all.ipk.sha256",
+              "digest": "sha256:187db61450ff01e1622f9c268adfe126e1a7e5bb390c0b16a63cf7addf72a74b",
+              "updated_at": "2027-01-02T13:31:24Z"
             },
             {
-              "id": "977676565",
-              "name": "luci-app-meow_0.34.2_git202612311102-r1_all.apk",
-              "digest": "sha256:c8cad0152197315597d84ce32b5b9f00f304e293ffc2ada3a02937c3f7e9fdb7",
-              "updated_at": "2026-12-31T11:30:41Z"
+              "id": "989842640",
+              "name": "luci-app-meow_0.34.2_git202701021302-r1_all.apk",
+              "digest": "sha256:abd0039d70372c33de055e54e792b13201977b49a7016dbb807aa82d743a72b2",
+              "updated_at": "2027-01-02T13:31:23Z"
             },
             {
-              "id": "977676116",
-              "name": "luci-app-meow_0.34.2_git202612311102-r1_all.apk.sha256",
-              "digest": "sha256:2e28cd1507aab53c121e5f31880c141daaecbe5e76a5b7815645e6442e9edc3d",
-              "updated_at": "2026-12-31T11:30:37Z"
+              "id": "989844006",
+              "name": "luci-app-meow_0.34.2_git202701021302-r1_all.apk.sha256",
+              "digest": "sha256:172dec7eb7c59ef4330b3b2bac9560d59e449e028ec1a3412c839c9d15d6fcfb",
+              "updated_at": "2027-01-02T13:31:39Z"
             },
             {
-              "id": "977676286",
-              "name": "meow-alpha-387a890-aarch64-apple-darwin.tar.gz",
-              "digest": "sha256:ff3c88ac09e504a3daddc7490a3aea8c96457f7a4bd8edb4274a8b5c0116aa74",
-              "updated_at": "2026-12-31T11:30:39Z"
+              "id": "989843773",
+              "name": "meow-alpha-d2c4699-aarch64-apple-darwin.tar.gz",
+              "digest": "sha256:2436fb4f42b324f3d2077b023c9810ba9504162e7d1fc4d87e66f8606bdae32c",
+              "updated_at": "2027-01-02T13:31:37Z"
             },
             {
-              "id": "977676033",
-              "name": "meow-alpha-387a890-aarch64-apple-darwin.tar.gz.sha256",
-              "digest": "sha256:f2b60ebfffc7bc5986d33f16380f712384238d6b82d6f9726c4b5f19f258dfbc",
-              "updated_at": "2026-12-31T11:30:35Z"
+              "id": "989843699",
+              "name": "meow-alpha-d2c4699-aarch64-apple-darwin.tar.gz.sha256",
+              "digest": "sha256:721475661f62d19766ad05c6e393163c72ef7f6f2042e2d9d4a18e12bcd2aa38",
+              "updated_at": "2027-01-02T13:31:35Z"
             },
             {
-              "id": "977676549",
-              "name": "meow-alpha-387a890-aarch64-pc-windows-msvc.zip",
-              "digest": "sha256:f554223445a78570457a9a86520fc3043677643faa448e2d93f8f192127930ed",
-              "updated_at": "2026-12-31T11:30:42Z"
+              "id": "989844059",
+              "name": "meow-alpha-d2c4699-aarch64-pc-windows-msvc.zip",
+              "digest": "sha256:42d23cc0222b9a56682b989d4439439835d6bf2c7699be8380339a08cb09de73",
+              "updated_at": "2027-01-02T13:31:41Z"
             },
             {
-              "id": "977676091",
-              "name": "meow-alpha-387a890-aarch64-pc-windows-msvc.zip.sha256",
-              "digest": "sha256:7bf4e3173e9a9b14de10c5c8cd526a6589942346baca6a20ba57158db76e6a5f",
-              "updated_at": "2026-12-31T11:30:36Z"
+              "id": "989844061",
+              "name": "meow-alpha-d2c4699-aarch64-pc-windows-msvc.zip.sha256",
+              "digest": "sha256:fe863aaf778729d5dd1b34114cd03a1c2c84ae0ec6d4db10a02df55a7a635ecc",
+              "updated_at": "2027-01-02T13:31:40Z"
             },
             {
-              "id": "977676699",
-              "name": "meow-alpha-387a890-aarch64-unknown-linux-gnu.tar.gz",
-              "digest": "sha256:dec195d80ae2d6c97d064c0347394ca8f0e396e80dc2bcabc4ffa72f3affa462",
-              "updated_at": "2026-12-31T11:30:44Z"
+              "id": "989842622",
+              "name": "meow-alpha-d2c4699-aarch64-unknown-linux-gnu.tar.gz",
+              "digest": "sha256:e88d32ca2391bc4dc5fb8e2732e40e52a3c73e548e534f6758f40fac9fa7da75",
+              "updated_at": "2027-01-02T13:31:24Z"
             },
             {
-              "id": "977676722",
-              "name": "meow-alpha-387a890-aarch64-unknown-linux-gnu.tar.gz.sha256",
-              "digest": "sha256:15c5a78bd48c62e5710fbd8930bbda18d36d70fcf359a96e4c2cc3ca32f1ae4c",
-              "updated_at": "2026-12-31T11:30:43Z"
+              "id": "989843191",
+              "name": "meow-alpha-d2c4699-aarch64-unknown-linux-gnu.tar.gz.sha256",
+              "digest": "sha256:a679541321106ed768c3d5b1cc83ab26f86ac917dffb51cfddef669bf03a2170",
+              "updated_at": "2027-01-02T13:31:29Z"
             },
             {
-              "id": "977676168",
-              "name": "meow-alpha-387a890-aarch64-unknown-linux-musl.tar.gz",
-              "digest": "sha256:9aab0239b9763ea1bfc2e0691fa17b920eb6b9c2a8db09d548a01594d5f2ed78",
-              "updated_at": "2026-12-31T11:30:38Z"
+              "id": "989844154",
+              "name": "meow-alpha-d2c4699-aarch64-unknown-linux-musl.tar.gz",
+              "digest": "sha256:08519868e47a5913bf0f7fbe45835d019b7da3c38fec66e3785dff14c007479a",
+              "updated_at": "2027-01-02T13:31:57Z"
             },
             {
-              "id": "977676490",
-              "name": "meow-alpha-387a890-aarch64-unknown-linux-musl.tar.gz.sha256",
-              "digest": "sha256:5f127aa4c645d0a6dcda6bbafeff1713ae59bc05576c5d1d55bbf416dc0cbadf",
-              "updated_at": "2026-12-31T11:30:41Z"
+              "id": "989844007",
+              "name": "meow-alpha-d2c4699-aarch64-unknown-linux-musl.tar.gz.sha256",
+              "digest": "sha256:1317e3b99841c14b7a0670aaa955161d1e2dff406b310cfe79d7ae24855267df",
+              "updated_at": "2027-01-02T13:31:39Z"
             },
             {
-              "id": "977676243",
-              "name": "meow-alpha-387a890-armv7-unknown-linux-gnueabihf.tar.gz",
-              "digest": "sha256:a261b2a97259f758df5efe71d976ecf3d8afce98e7bdc734365af85ef374a0cd",
-              "updated_at": "2026-12-31T11:30:42Z"
+              "id": "989843095",
+              "name": "meow-alpha-d2c4699-armv7-unknown-linux-gnueabihf.tar.gz",
+              "digest": "sha256:0d4ab475617a6b2e1e419da99394600d1e75365867dd52f3727f8a8524d680d0",
+              "updated_at": "2027-01-02T13:31:40Z"
             },
             {
-              "id": "977676519",
-              "name": "meow-alpha-387a890-armv7-unknown-linux-gnueabihf.tar.gz.sha256",
-              "digest": "sha256:833a90385134878a06a69d9c2e3082454a3d48a31c9c7a057db549bcdca05e3d",
-              "updated_at": "2026-12-31T11:30:41Z"
+              "id": "989843955",
+              "name": "meow-alpha-d2c4699-armv7-unknown-linux-gnueabihf.tar.gz.sha256",
+              "digest": "sha256:66bd926842551923d2ed63c3fc0f69fe29a056d85d162e6049bfe8a4f7350ac6",
+              "updated_at": "2027-01-02T13:31:38Z"
             },
             {
-              "id": "977675141",
-              "name": "meow-alpha-387a890-armv7-unknown-linux-musleabihf.tar.gz",
-              "digest": "sha256:b563a735b7a333dbcb1645149ee17cae219d670b34277fa7460de77562af71d9",
-              "updated_at": "2026-12-31T11:30:34Z"
+              "id": "989844205",
+              "name": "meow-alpha-d2c4699-armv7-unknown-linux-musleabihf.tar.gz",
+              "digest": "sha256:111e0da66d60824334c56ee17b41866059f23def6945b273783a760a1f303790",
+              "updated_at": "2027-01-02T13:31:42Z"
             },
             {
-              "id": "977676772",
-              "name": "meow-alpha-387a890-armv7-unknown-linux-musleabihf.tar.gz.sha256",
-              "digest": "sha256:97d5ebb076bf18e5b926c2e6188d24208046000cfbbd3800c64f749e59524a28",
-              "updated_at": "2026-12-31T11:30:44Z"
+              "id": "989843635",
+              "name": "meow-alpha-d2c4699-armv7-unknown-linux-musleabihf.tar.gz.sha256",
+              "digest": "sha256:c7acf7c6ac14b27e9eaaa77843d994732bc0bc9febaae9918765ae68d8058c1d",
+              "updated_at": "2027-01-02T13:31:35Z"
             },
             {
-              "id": "977676708",
-              "name": "meow-alpha-387a890-i686-pc-windows-msvc.zip",
-              "digest": "sha256:e000f096170864ce773fefe41e8d2beac26e66cd9b1662dfd386ad8a5c33d0a4",
-              "updated_at": "2026-12-31T11:30:44Z"
+              "id": "989842726",
+              "name": "meow-alpha-d2c4699-i686-pc-windows-msvc.zip",
+              "digest": "sha256:75eff43e4ef64a1ba110a69da710572644506ca48ba6f0c0b48d1c32f5a0ba17",
+              "updated_at": "2027-01-02T13:31:25Z"
             },
             {
-              "id": "977676643",
-              "name": "meow-alpha-387a890-i686-pc-windows-msvc.zip.sha256",
-              "digest": "sha256:16dfa865507774ee8968081d9ee198e4f45dce062535d34555bb2cf622dd98ad",
-              "updated_at": "2026-12-31T11:30:42Z"
+              "id": "989844135",
+              "name": "meow-alpha-d2c4699-i686-pc-windows-msvc.zip.sha256",
+              "digest": "sha256:b138e77f75cbd1e060a803957f53c3de9d3b985be91e48a6770e53192ad52efa",
+              "updated_at": "2027-01-02T13:31:41Z"
             },
             {
-              "id": "977675145",
-              "name": "meow-alpha-387a890-riscv64gc-unknown-linux-musl.tar.gz",
-              "digest": "sha256:3cb2fb5df6312e6b77ddcc601af95208a54e3f4cb3f7bc2f3c0cc9723ca5444a",
-              "updated_at": "2026-12-31T11:30:25Z"
+              "id": "989843524",
+              "name": "meow-alpha-d2c4699-riscv64gc-unknown-linux-musl.tar.gz",
+              "digest": "sha256:8743cb330c2350bb7c2b6f9a2a3bdf71cfd4a31fd4d6e4ea75e7e6fab483dbef",
+              "updated_at": "2027-01-02T13:31:34Z"
             },
             {
-              "id": "977676655",
-              "name": "meow-alpha-387a890-riscv64gc-unknown-linux-musl.tar.gz.sha256",
-              "digest": "sha256:cdc8be3b1396e02a832edd7de924d9cd2dd78f42465b782bb13189ccc6130e26",
-              "updated_at": "2026-12-31T11:30:42Z"
+              "id": "989843900",
+              "name": "meow-alpha-d2c4699-riscv64gc-unknown-linux-musl.tar.gz.sha256",
+              "digest": "sha256:cca095bc3fe442ef3d535b2c2a0fca2c5875cffa5af0b4cbc3e9ac03da35677a",
+              "updated_at": "2027-01-02T13:31:38Z"
             },
             {
-              "id": "977675136",
-              "name": "meow-alpha-387a890-x86_64-apple-darwin.tar.gz",
-              "digest": "sha256:745cc55aa32c19cf4d9d5ac4522eb093a95e47215aefba60779fec0f79be1197",
-              "updated_at": "2026-12-31T11:30:39Z"
+              "id": "989843079",
+              "name": "meow-alpha-d2c4699-x86_64-apple-darwin.tar.gz",
+              "digest": "sha256:702728692a1a333475ce554ae47dd8decc2740ced6ee3ddcc111cd13362573d6",
+              "updated_at": "2027-01-02T13:31:42Z"
             },
             {
-              "id": "977676046",
-              "name": "meow-alpha-387a890-x86_64-apple-darwin.tar.gz.sha256",
-              "digest": "sha256:da1b6cb3b835a3604e96887ce1731ff3f28368dcfe5f85125b0294b4433e417e",
-              "updated_at": "2026-12-31T11:30:36Z"
+              "id": "989842639",
+              "name": "meow-alpha-d2c4699-x86_64-apple-darwin.tar.gz.sha256",
+              "digest": "sha256:a293ab5a9f9936623efb89c817fc4dda32787d0ebe56e9278b1d857bd2464041",
+              "updated_at": "2027-01-02T13:31:23Z"
             },
             {
-              "id": "977676382",
-              "name": "meow-alpha-387a890-x86_64-pc-windows-msvc.zip",
-              "digest": "sha256:eb6d1855a0e122cc05492cb07bd7630854c2d85bacec7e3e8cee5fee6b4026ba",
-              "updated_at": "2026-12-31T11:30:40Z"
+              "id": "989843262",
+              "name": "meow-alpha-d2c4699-x86_64-pc-windows-msvc.zip",
+              "digest": "sha256:dbdf77d0ffdc195d7f52f9159b50c019d52a309979606481d9ccaa5438d22f0a",
+              "updated_at": "2027-01-02T13:31:32Z"
             },
             {
-              "id": "977675952",
-              "name": "meow-alpha-387a890-x86_64-pc-windows-msvc.zip.sha256",
-              "digest": "sha256:7af63affc2617e1c9fc63eb32dc950984ff4e329a504e3d36a154fcabb47333b",
-              "updated_at": "2026-12-31T11:30:35Z"
+              "id": "989843959",
+              "name": "meow-alpha-d2c4699-x86_64-pc-windows-msvc.zip.sha256",
+              "digest": "sha256:8d5f9efe6a11c521b5ebd5f8c9073ef7a0bc927bcfacbe36e5ad5d592f370f77",
+              "updated_at": "2027-01-02T13:31:38Z"
             },
             {
-              "id": "977675961",
-              "name": "meow-alpha-387a890-x86_64-unknown-linux-gnu.tar.gz",
-              "digest": "sha256:b8c31ee8a65e82885c67f66f0af9903b4726462af7fceeff938eab667c81c871",
-              "updated_at": "2026-12-31T11:30:40Z"
+              "id": "989842772",
+              "name": "meow-alpha-d2c4699-x86_64-unknown-linux-gnu.tar.gz",
+              "digest": "sha256:fb67a118547814c3fac1bc123aedf8c1c5021dfa289e7dcda14b81037792eff8",
+              "updated_at": "2027-01-02T13:31:26Z"
             },
             {
-              "id": "977676459",
-              "name": "meow-alpha-387a890-x86_64-unknown-linux-gnu.tar.gz.sha256",
-              "digest": "sha256:9fd8290ec8c7fba8ca1623a09f52a8ec95e2fd4c612d948ff4cea12378f6f20d",
-              "updated_at": "2026-12-31T11:30:40Z"
+              "id": "989842718",
+              "name": "meow-alpha-d2c4699-x86_64-unknown-linux-gnu.tar.gz.sha256",
+              "digest": "sha256:dd10e6a39fe05163b719a1e4fc7fa909f38b0432666ba2f29ffb38f4eb4010fd",
+              "updated_at": "2027-01-02T13:31:23Z"
             },
             {
-              "id": "977676723",
-              "name": "meow-alpha-387a890-x86_64-unknown-linux-musl.tar.gz",
-              "digest": "sha256:89c4ea7df16f873101fdd1490b8b7fe087757c5df580608a9639d2c0ccb43a1f",
-              "updated_at": "2026-12-31T11:30:44Z"
+              "id": "989842433",
+              "name": "meow-alpha-d2c4699-x86_64-unknown-linux-musl.tar.gz",
+              "digest": "sha256:96456735c69b7d9f44fc33d6a7f83cb7c4c00525dd8dd5ebf0745a4d5953a82d",
+              "updated_at": "2027-01-02T13:31:21Z"
             },
             {
-              "id": "977675996",
-              "name": "meow-alpha-387a890-x86_64-unknown-linux-musl.tar.gz.sha256",
-              "digest": "sha256:58367c91f5e13d9a9f49624ed0dd8dbe1f6728713a8fb97407fafecfb04e931e",
-              "updated_at": "2026-12-31T11:30:35Z"
+              "id": "989842702",
+              "name": "meow-alpha-d2c4699-x86_64-unknown-linux-musl.tar.gz.sha256",
+              "digest": "sha256:0a9e0cf6609bff1eb056f4d3755ee1f49a97fd9053bcee493ddbcf37c96c5528",
+              "updated_at": "2027-01-02T13:31:23Z"
             },
             {
               "id": "936521367",
@@ -4002,128 +4002,128 @@
               "updated_at": "2026-12-24T20:06:49Z"
             },
             {
-              "id": "977675717",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_cortex-a53.ipk",
-              "digest": "sha256:123c4ec455dd67152617d0ba88f833dd6f5bf0d311b47b91e8f4ed83cb61141f",
-              "updated_at": "2026-12-31T11:30:32Z"
+              "id": "989842548",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_cortex-a53.ipk",
+              "digest": "sha256:4d4a925fee249e502276432263b3fef0f4abe616fd611ae593b528a8ef4d0ca7",
+              "updated_at": "2027-01-02T13:31:22Z"
             },
             {
-              "id": "977675892",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_cortex-a53.ipk.sha256",
-              "digest": "sha256:58f2348c2bc2dffa41b88aef5c572eb99d083e0f37b3385f851a4f78ab743cdf",
-              "updated_at": "2026-12-31T11:30:34Z"
+              "id": "989842543",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_cortex-a53.ipk.sha256",
+              "digest": "sha256:842122209f777ad81670edd6cea3003b01555490a9071c34622e74f37227f713",
+              "updated_at": "2027-01-02T13:31:22Z"
             },
             {
-              "id": "977675640",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_cortex-a72.ipk",
-              "digest": "sha256:5397e892795d96db59549c4d1247ceac13708a837ab71ccb55a92b7651eaef7d",
-              "updated_at": "2026-12-31T11:30:31Z"
+              "id": "989842426",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_cortex-a72.ipk",
+              "digest": "sha256:229cfef34a1c490f7797d545cf844169482235df4e7713ea7c3a638057c04f7e",
+              "updated_at": "2027-01-02T13:31:21Z"
             },
             {
-              "id": "977675847",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_cortex-a72.ipk.sha256",
-              "digest": "sha256:3e9e3157db747b0ab0f4c1eced4a269c2a0f649c7072acbf9813f3fb782fb76f",
-              "updated_at": "2026-12-31T11:30:33Z"
+              "id": "989842553",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_cortex-a72.ipk.sha256",
+              "digest": "sha256:1e144ce5d4eccdec2406c00d0195c8431fe622072f13942a60c4143b27fbd8d1",
+              "updated_at": "2027-01-02T13:31:22Z"
             },
             {
-              "id": "977675580",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_cortex-a76.ipk",
-              "digest": "sha256:62ff60e922c0558252df81b805f28b4416a35aaee0dc7c454013e27b84d08465",
-              "updated_at": "2026-12-31T11:30:30Z"
+              "id": "989842434",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_cortex-a76.ipk",
+              "digest": "sha256:6aa825e183354ce04eed71594e7d4f41047dabc6781dcb6b46cf842c55d4b84d",
+              "updated_at": "2027-01-02T13:31:21Z"
             },
             {
-              "id": "977675814",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_cortex-a76.ipk.sha256",
-              "digest": "sha256:486e9aa44464fd796f9317ca24f8cf806ae1e917aa0f4a6a089e66e925bd5e08",
-              "updated_at": "2026-12-31T11:30:33Z"
+              "id": "989842497",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_cortex-a76.ipk.sha256",
+              "digest": "sha256:3283bd000d301984e5e46fd9232eaebe3921301949b594b7d0b25693a48f54e1",
+              "updated_at": "2027-01-02T13:31:21Z"
             },
             {
-              "id": "977675692",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_generic.ipk",
-              "digest": "sha256:959a07c0dfc571ca1eb48faf2b5fba0ae5c2fc79cefeb121470fa70aa50fb506",
-              "updated_at": "2026-12-31T11:30:43Z"
+              "id": "989842572",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_generic.ipk",
+              "digest": "sha256:0dc570e3ebb198318acf689caff7908203dbb60a5cc17eafb666ed3948b41f39",
+              "updated_at": "2027-01-02T13:31:37Z"
             },
             {
-              "id": "977675939",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_aarch64_generic.ipk.sha256",
-              "digest": "sha256:0f0dda4a3206373b02784e786d4e67bbf6a1da27950972555daf769b35bfb61e",
-              "updated_at": "2026-12-31T11:30:34Z"
+              "id": "989842562",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_aarch64_generic.ipk.sha256",
+              "digest": "sha256:0d32e188bc532467bb45219952b40844aafc52b12f236d88cb22ba0cfd899249",
+              "updated_at": "2027-01-02T13:31:22Z"
             },
             {
-              "id": "977675766",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_x86_64.ipk",
-              "digest": "sha256:f24373b0e06b46b6d8380e18ab6eee42fa9378d7317b95023d07d34e5288e101",
-              "updated_at": "2026-12-31T11:30:32Z"
+              "id": "989842424",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_x86_64.ipk",
+              "digest": "sha256:88327e95f7acc250f98cfd8447def070e6f769a4d0366ae61dacae66524b27dc",
+              "updated_at": "2027-01-02T13:31:21Z"
             },
             {
-              "id": "977675872",
-              "name": "meow_0.34.2-alpha.202612311102.387a890-1_x86_64.ipk.sha256",
-              "digest": "sha256:32d50c400042227ee9774a08e6781bfb1b25ae0969522bbecd8c8ea4f52febb4",
-              "updated_at": "2026-12-31T11:30:33Z"
+              "id": "989842440",
+              "name": "meow_0.34.2-alpha.202701021302.d2c4699-1_x86_64.ipk.sha256",
+              "digest": "sha256:1a2f580167511dca083aacbfeb6f07de14c7bad6dd9baef17120bd74f717910d",
+              "updated_at": "2027-01-02T13:31:21Z"
             },
             {
-              "id": "977675148",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_cortex-a53.apk",
-              "digest": "sha256:947f094b5775f3d86e462a428adf62afeafdcdc4e43d9bad6cceb613b754a507",
-              "updated_at": "2026-12-31T11:30:25Z"
+              "id": "989842905",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_cortex-a53.apk",
+              "digest": "sha256:82b14152a5c4d0de23e0ec44b9d944cde50310f76d46664bb5b31ced994767cc",
+              "updated_at": "2027-01-02T13:31:27Z"
             },
             {
-              "id": "977675388",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_cortex-a53.apk.sha256",
-              "digest": "sha256:9bfcd0a1acda336c8f6635c2e4ab134c296643f8dbddf4f402189e8e6683407c",
-              "updated_at": "2026-12-31T11:30:28Z"
+              "id": "989842947",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_cortex-a53.apk.sha256",
+              "digest": "sha256:2073ea7aa41159cc6c15c91a5d4015e103d7b42db5eb787f3a515c3ec12c49f1",
+              "updated_at": "2027-01-02T13:31:26Z"
             },
             {
-              "id": "977675226",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_cortex-a72.apk",
-              "digest": "sha256:00392e66d35be5d317ed1126df7a0749f8211f1bf00956386f8688465b0ca68a",
-              "updated_at": "2026-12-31T11:30:26Z"
+              "id": "989843080",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_cortex-a72.apk",
+              "digest": "sha256:da84adc132ca93ec6feb0e989960f5db83a66d970997ef9c4e796ea8fa1fc093",
+              "updated_at": "2027-01-02T13:31:28Z"
             },
             {
-              "id": "977675323",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_cortex-a72.apk.sha256",
-              "digest": "sha256:35947ac1a707e970fc07171b81681c5700c342b92741ea8836814244b3cad2fc",
-              "updated_at": "2026-12-31T11:30:27Z"
+              "id": "989842878",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_cortex-a72.apk.sha256",
+              "digest": "sha256:a598be6f0ce96babb0ed1d5e3fd71114cafe55a85c51c7373f572737703d2a2d",
+              "updated_at": "2027-01-02T13:31:26Z"
             },
             {
-              "id": "977675332",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_cortex-a76.apk",
-              "digest": "sha256:6f37626518d96666ff42748a132647149b7c3294b90ab643757bde851fdfc97c",
-              "updated_at": "2026-12-31T11:30:29Z"
+              "id": "989842986",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_cortex-a76.apk",
+              "digest": "sha256:39bba8c54b30ce78682ffb6f5e9a81f535fcf5933f5e09d54ac0b2a80c3184f1",
+              "updated_at": "2027-01-02T13:31:43Z"
             },
             {
-              "id": "977675263",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_cortex-a76.apk.sha256",
-              "digest": "sha256:66e30a1b8d648c6ffdb6025acbebbb319150b5fa0d6658d2457f47072c35563b",
-              "updated_at": "2026-12-31T11:30:26Z"
+              "id": "989843008",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_cortex-a76.apk.sha256",
+              "digest": "sha256:8bb10ea1a97ff4dc07ac64f63746ca205a09b8c843be8c0316d068660803c1cb",
+              "updated_at": "2027-01-02T13:31:27Z"
             },
             {
-              "id": "977675529",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_generic.apk",
-              "digest": "sha256:fe043bfff81368ca287c1d28b8da6e674067ad834fbff534a2b7b2c4187870b3",
-              "updated_at": "2026-12-31T11:30:30Z"
+              "id": "989842798",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_generic.apk",
+              "digest": "sha256:f54e091df78b81ce6f28316df9f4e32f5519e24292c69c7085f0e16467b30c21",
+              "updated_at": "2027-01-02T13:31:25Z"
             },
             {
-              "id": "977675146",
-              "name": "meow_0.34.2_git202612311102-r1_aarch64_generic.apk.sha256",
-              "digest": "sha256:7651f3415a3a61e6fb4bc295f633ba98f5a12cfb215fa3559bbfed19b970385d",
-              "updated_at": "2026-12-31T11:30:24Z"
+              "id": "989842922",
+              "name": "meow_0.34.2_git202701021302-r1_aarch64_generic.apk.sha256",
+              "digest": "sha256:20b875865825fee2d5504cd2f9758ee14da58773ca25bffa22508b6f0a26f4ff",
+              "updated_at": "2027-01-02T13:31:26Z"
             },
             {
-              "id": "977675280",
-              "name": "meow_0.34.2_git202612311102-r1_x86_64.apk",
-              "digest": "sha256:64e2f1c043596f3486c58f15f2d6d7a66f740931b02fc6d11611468318027bc5",
-              "updated_at": "2026-12-31T11:30:31Z"
+              "id": "989842954",
+              "name": "meow_0.34.2_git202701021302-r1_x86_64.apk",
+              "digest": "sha256:4b23bf4f49c45ec2edaa1677e1aa992533aad65a7adad0d9e541e7f8d75133ca",
+              "updated_at": "2027-01-02T13:31:27Z"
             },
             {
-              "id": "977675446",
-              "name": "meow_0.34.2_git202612311102-r1_x86_64.apk.sha256",
-              "digest": "sha256:95df14c8a44bf7fbf53202fc7d7a4fb6521d22cba4ef57d88407150bd39257f6",
-              "updated_at": "2026-12-31T11:30:28Z"
+              "id": "989842825",
+              "name": "meow_0.34.2_git202701021302-r1_x86_64.apk.sha256",
+              "digest": "sha256:353d212f73d62bc4ee8a0eec53397919d651cd76e5f377531e1d022fd2084630",
+              "updated_at": "2027-01-02T13:31:25Z"
             }
           ]
         },
-        "version": "alpha-387a890"
+        "version": "alpha-d2c4699"
       }
     },
     "mihomo": {

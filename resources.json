@@ -102,8 +102,13 @@
               "artifact": "clash-rs-x86_64-pc-windows-msvc.exe",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:2213c8f645e91c00e016b3c53cc21db2be548f68ae8e897bd64a3def8d4093f2",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:f007680b77b95587429ef2cecbc78d43dcb0008a41f85083b7c649086e1199d1",
@@ -138,11 +143,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:24144df459556d309599909e7b04c22351afa36a1dad25f0ba741b02c2013e97",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:f240565b4f96e1bece427af88b4436149b9858005a2b4e87db943cf0405cb2a0",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -151,8 +151,13 @@
               "artifact": "clash-rs-aarch64-pc-windows-msvc.exe",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:afa5dafa913a4192ce38d0086aecf68b105263d6bad2794f7078793e8c849ed2",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:7d34df098fa9760a43803948787be3e0874fbb555e33bfaffdf81e6db487721c",
@@ -187,11 +192,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:f1824a2270513ba0ec0dbc04f86946020c5ea3ac595912590b536db1b9c5a42e",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:c415a5d9a1e1604089d95744474db0efc44fdfc61937e1477abef0dbb3883270",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -200,8 +200,13 @@
               "artifact": "clash-rs-aarch64-unknown-linux-musl",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:4d78e60552eb38dac950b5cf5a9a30cdfd95ae873762b43cf5bd3572c0924e16",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:5985aa22b2f2adc890013744589bafb862b45413ca19c17cb5537398c3f08fbe",
@@ -236,11 +241,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:ba3efd4f257b5b0af47874f3e28d43016c0a65523522b0353ffed192b0736c5c",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:e94af84fb12c41873fea46a0196ae48b7d41d504f5d5e7abe0ed5643138e8828",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -249,8 +249,13 @@
               "artifact": "clash-rs-x86_64-unknown-linux-gnu-static-crt",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:566d5286264f55a1cc2bbbfdd2e8b96f4cd8591a3c6ac5571f36e25d6d9bd5e7",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:9507c5031110557c56868ac3f9282f6d541f24cb8c8c489058c226dcdd5f77b8",
@@ -285,11 +290,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:5fd620859125c0ad05cd9b35125dd083cec871fd99a0371a7dffcbe391fe275c",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:12246d7178636baab7c71e07e937d46ef533ca5fba1c1b55044dd6b6e689f22f",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -298,8 +298,13 @@
               "artifact": "clash-rs-aarch64-apple-darwin",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:c8e72557a53b8b841520f3b63cbdc466813ad6f7dc4abe50cc44d91725cb9177",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:2d8a8cddd0fd9401acc07932a822b03a3fe7f30ffa80b94f8ff8c5085fba0f85",
@@ -334,11 +339,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:ac89acdd8d326aff3a0864c0773eb27490309233a5c6da50074ccc00197be341",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:f14e486b050d6bba31cfab91f6b34e15b129620db24b62f176b8a7543dc73fca",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -347,8 +347,13 @@
               "artifact": "clash-rs-x86_64-apple-darwin",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:1cbef619a69a0bd51819cae8f7df6600db49121c5d98c337f07d8eed5cadede6",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:08f74a9df9e37c81448b54d73b286c85c29590ba57cb230ad6da7f063dc0fa4f",
@@ -383,11 +388,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:7c074b608ec31255301a8ec3413053cc7b44195e0a78a37eb6096673c4eaff4a",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:fc0aac0e5e4415539ed6420cc2bf9abde04e9234bc10e0ecdaf8e1c6d67cc2e4",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -419,8 +419,13 @@
               "artifact": "clash-rs-aarch64-unknown-linux-gnu",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:ff399abd37ebf45cbfc3025f56243a96f35281788b1c1eeb7db2117b6899f71b",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:404f529fba91b55b8779f1e06540feeefdeb6cdfe54b9a4786e0fe4ee7521452",
@@ -455,11 +460,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:c64ad3cc2b39a1de6d70fe9a51be26e4f047d0c93e14f773186df847d911e6a3",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:63560bdd279544b8715ef669b381ecedeb2c5694cb2ec2584d3beeb7490c8567",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -468,8 +468,13 @@
               "artifact": "clash-rs-x86_64-unknown-linux-gnu",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:08845bddf03751535cfe5734d2b421708a02cbcf8f885be976b3c6dfe506d205",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:fcaeea59bb0b22e4eacbfb23e36dd69861a600b7e155b83411fb9435226e67d1",
@@ -504,11 +509,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:38a87e3c1372753ee5889f9bda9740e07b6ea3c0934e507c0c9597274abc635e",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:1df38d5ba091b09054e8676fde5d6d155252fd15a37f67a0cf13cea36b1b8a21",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -540,8 +540,13 @@
               "artifact": "clash-rs-x86_64-unknown-linux-musl",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:399734413972118c2be8e0d0412787004508c6e88a51b7e269544772b8b20dc1",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:e4b5ffe38122f5264732483038e02fe122837326dc6166d93d110d2a1c5031f4",
@@ -576,11 +581,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:d62211f52a6481ae4ed3185645af4e66d272057ef94aeb4634f3a7a6a2999dc1",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:9d2d663f921232b7f0d5bb3eb9a385d3655022da38c0ab17cc37e7bfec88527c",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -612,8 +612,13 @@
               "artifact": "clash-rs-x86_64-pc-windows-msvc-static-crt.exe",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:b043f9496b23f4e160433c3fe4041604c1702c2aa559ccac8ed8de20f506f941",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:d33a0278f830876f8f682505684d80aad6ddddfd14c42600d8ed311f13bd481a",
@@ -648,11 +653,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:55cd756fd606203cba3b33da1cb4c70a2bcb39ef34a16b54f0af53a6482c049f",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:59020b921bae6c1b7e2ac25afd3a64934e2902114da32a4ccb40d64d1905b00b",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -661,8 +661,13 @@
               "artifact": "clash-rs-aarch64-pc-windows-msvc-static-crt.exe",
               "version": {
                 "type": "static",
-                "latest": "v0.14.1",
+                "latest": "v0.14.2",
                 "releases": [
+                  {
+                    "version": "v0.14.2",
+                    "checksum": "sha256:bf53bb73e6868ac90b586bf11e4cfc121a618995f84a5f2e2b059bb588d371de",
+                    "published_at": "2027-01-02T09:36:45Z"
+                  },
                   {
                     "version": "v0.14.1",
                     "checksum": "sha256:55a1d5dbc0920b533196a5aec0601fcbb94a5b9a026c07eba8647adc0fe2b1e9",
@@ -697,11 +702,6 @@
                     "version": "v0.11.0",
                     "checksum": "sha256:aa7615749bc387ab1cd9f90b4aedaaed05d2b56157c43d9cb414306346ef047f",
                     "published_at": "2026-12-04T02:34:05Z"
-                  },
-                  {
-                    "version": "v0.10.12",
-                    "checksum": "sha256:805603edd50ef64cb9a83ff6d3af76a29fc018a86320c450fb3abf853577fd90",
-                    "published_at": "2026-11-14T17:07:24Z"
                   }
                 ]
               }
@@ -728,9 +728,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:2c78d02088eafc728eb97e7aa5a7decdf2623357cadd687678714424a3192334",
-                  "published_at": "2027-01-02T02:49:26Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:a43f35899fb6f8a7bba0dc679ae00166091e252f18a5857b9b2335a8dbe8873b",
+                  "published_at": "2027-01-02T13:07:22Z"
                 },
                 "latest": {
                   "parts": {
@@ -774,9 +774,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:b95526ed7567caafa81b5a0c9425632ea5621bfd1f4aecf2878dc3e5eeafa76c",
-                  "published_at": "2027-01-02T02:48:54Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:906ae1777bbfae3bb843fff4a123e0a04df6ea7dd96f41fe3bf01d37411f44eb",
+                  "published_at": "2027-01-02T13:06:53Z"
                 },
                 "latest": {
                   "parts": {
@@ -820,9 +820,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:aad0a00792f5d545f801cef19d6d819cc1f98208237060aeea945c2034a3b27c",
-                  "published_at": "2027-01-02T02:48:55Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:6f9c42ddf11b72b7dbb5e074670f94744cc97767f9811179f793ead19d2786f8",
+                  "published_at": "2027-01-02T13:07:05Z"
                 },
                 "latest": {
                   "parts": {
@@ -866,9 +866,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:c01249a0007a2f59fe7363e51c42338de2335f38245eb36849aa3a76d405eed9",
-                  "published_at": "2027-01-02T02:49:18Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:562a061e82f28ee406c6b7fb944bfe3208ad89f417d5307d4727c2d2f84195cd",
+                  "published_at": "2027-01-02T13:07:28Z"
                 },
                 "latest": {
                   "parts": {
@@ -912,9 +912,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:52ffdf2832bb41e4438e201a7976ee66e5fa64fa88ae68981f0686b65f1a1230",
-                  "published_at": "2027-01-02T02:49:10Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:942e3b89563bab601fca58c9bdc3dc8a563aea6628001ca0ba7c89e901dc45b0",
+                  "published_at": "2027-01-02T13:06:53Z"
                 },
                 "latest": {
                   "parts": {
@@ -958,9 +958,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:5356d2214f6d3891c73476e682c59fa71fead340f3313f048197738c77a99dc7",
-                  "published_at": "2027-01-02T02:49:15Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:bd76e7d990a9860b39539e959f036c058ecefc67652f12daba52b4371a439cb6",
+                  "published_at": "2027-01-02T13:07:24Z"
                 },
                 "latest": {
                   "parts": {
@@ -1027,9 +1027,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:cae22801b1cea89d15934ea6050e9328bc63f971db8d1fa7e3a9c665f551ba10",
-                  "published_at": "2027-01-02T02:48:55Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:d8bccad1be4b84ad3145e3bfb6542e33aedd3f1d894a18548c38ccf923e105c8",
+                  "published_at": "2027-01-02T13:07:07Z"
                 },
                 "latest": {
                   "parts": {
@@ -1073,9 +1073,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:7e715200e80b8f37603dc6145a578a39b26320277499c6612e1c77f6c0759ff2",
-                  "published_at": "2027-01-02T02:49:29Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:bafda1c37c1a73d011035055a8046a49b40077881ebbd80e7e28f49b47126cea",
+                  "published_at": "2027-01-02T13:07:24Z"
                 },
                 "latest": {
                   "parts": {
@@ -1142,9 +1142,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:567e7146338d5a8008bbdf66bb424ddc6a8adf37bf5b2c722e2a2d7d437efdbd",
-                  "published_at": "2027-01-02T02:49:18Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:9565d31cff28a6e545f39e395e20195f0e0bebbb8fc14b4bcc83e9d4ee78b1a0",
+                  "published_at": "2027-01-02T13:07:37Z"
                 },
                 "latest": {
                   "parts": {
@@ -1211,9 +1211,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:18df3d0eb8a77563ccee4f60f628436b4f3622648aa7cbbfa428a7dfaf1b9738",
-                  "published_at": "2027-01-02T02:49:16Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:5d33ccb73090387217abbf1ee36f4fbf8c96fb55566937f50a37cebe6f2fafd1",
+                  "published_at": "2027-01-02T13:07:18Z"
                 },
                 "latest": {
                   "parts": {
@@ -1257,9 +1257,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "0.14.1-alpha+sha.700f0c2",
-                  "checksum": "sha256:e22d00f5a2734dc04d570ee477bf9e8f7f136b1a58d1076ae3248a0aaa175fff",
-                  "published_at": "2027-01-02T02:48:55Z"
+                  "version": "0.14.2-alpha+sha.a19f831",
+                  "checksum": "sha256:cba1b12ac0f9cffa675ec3d19b7dd35c7dcb076c8194e2d7b7a5a33ae163f78d",
+                  "published_at": "2027-01-02T13:07:07Z"
                 },
                 "latest": {
                   "parts": {
@@ -2425,9 +2425,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:eb6d1855a0e122cc05492cb07bd7630854c2d85bacec7e3e8cee5fee6b4026ba",
-                  "published_at": "2026-12-31T11:30:40Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:dbdf77d0ffdc195d7f52f9159b50c019d52a309979606481d9ccaa5438d22f0a",
+                  "published_at": "2027-01-02T13:31:32Z"
                 },
                 "latest": {
                   "resource": {
@@ -2454,9 +2454,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:f554223445a78570457a9a86520fc3043677643faa448e2d93f8f192127930ed",
-                  "published_at": "2026-12-31T11:30:42Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:42d23cc0222b9a56682b989d4439439835d6bf2c7699be8380339a08cb09de73",
+                  "published_at": "2027-01-02T13:31:41Z"
                 },
                 "latest": {
                   "resource": {
@@ -2483,9 +2483,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:9aab0239b9763ea1bfc2e0691fa17b920eb6b9c2a8db09d548a01594d5f2ed78",
-                  "published_at": "2026-12-31T11:30:38Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:08519868e47a5913bf0f7fbe45835d019b7da3c38fec66e3785dff14c007479a",
+                  "published_at": "2027-01-02T13:31:57Z"
                 },
                 "latest": {
                   "resource": {
@@ -2512,9 +2512,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:89c4ea7df16f873101fdd1490b8b7fe087757c5df580608a9639d2c0ccb43a1f",
-                  "published_at": "2026-12-31T11:30:44Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:96456735c69b7d9f44fc33d6a7f83cb7c4c00525dd8dd5ebf0745a4d5953a82d",
+                  "published_at": "2027-01-02T13:31:21Z"
                 },
                 "latest": {
                   "resource": {
@@ -2541,9 +2541,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:ff3c88ac09e504a3daddc7490a3aea8c96457f7a4bd8edb4274a8b5c0116aa74",
-                  "published_at": "2026-12-31T11:30:39Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:2436fb4f42b324f3d2077b023c9810ba9504162e7d1fc4d87e66f8606bdae32c",
+                  "published_at": "2027-01-02T13:31:37Z"
                 },
                 "latest": {
                   "resource": {
@@ -2570,9 +2570,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:745cc55aa32c19cf4d9d5ac4522eb093a95e47215aefba60779fec0f79be1197",
-                  "published_at": "2026-12-31T11:30:39Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:702728692a1a333475ce554ae47dd8decc2740ced6ee3ddcc111cd13362573d6",
+                  "published_at": "2027-01-02T13:31:42Z"
                 },
                 "latest": {
                   "resource": {
@@ -2622,9 +2622,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:dec195d80ae2d6c97d064c0347394ca8f0e396e80dc2bcabc4ffa72f3affa462",
-                  "published_at": "2026-12-31T11:30:44Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:e88d32ca2391bc4dc5fb8e2732e40e52a3c73e548e534f6758f40fac9fa7da75",
+                  "published_at": "2027-01-02T13:31:24Z"
                 },
                 "latest": {
                   "resource": {
@@ -2651,9 +2651,9 @@
               "version": {
                 "type": "remote",
                 "fallback": {
-                  "version": "alpha-387a890",
-                  "checksum": "sha256:b8c31ee8a65e82885c67f66f0af9903b4726462af7fceeff938eab667c81c871",
-                  "published_at": "2026-12-31T11:30:40Z"
+                  "version": "alpha-d2c4699",
+                  "checksum": "sha256:fb67a118547814c3fac1bc123aedf8c1c5021dfa289e7dcda14b81037792eff8",
+                  "published_at": "2027-01-02T13:31:26Z"
                 },
                 "latest": {
                   "resource": {
@@ -3504,5 +3504,5 @@
       ]
     }
   },
-  "updated_at": "2027-01-02T03:27:52.526Z"
+  "updated_at": "2027-01-02T13:36:24.260Z"
 }

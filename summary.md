@@ -1,6 +1,6 @@
 # Resource manifest summary
 
-Manifest 2.0, updated 2027-01-02T03:27:52.526Z. Generated from `resources.json`; this summary and snapshot.json are unsigned.
+Manifest 2.0, updated 2027-01-02T13:36:24.260Z. Generated from `resources.json`; this summary and snapshot.json are unsigned.
 
 ## Clash Rust (`clash_rs`)
 
@@ -8,28 +8,28 @@ Registry `github-release`, owner `oxi-proxy`, repo `clash-rs`.
 
 | Variant | Platform | Artifact | Version | Version source | Checksum | Kind |
 | --- | --- | --- | --- | --- | --- | --- |
-| `stable` (default) | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc.exe` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable` (default) | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc.exe` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable` (default) | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-musl` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable` (default) | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu-static-crt` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable` (default) | `darwin-arm64` | `clash-rs-aarch64-apple-darwin` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable` (default) | `darwin-x64` | `clash-rs-x86_64-apple-darwin` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable-gnu` | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-gnu` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable-gnu` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable-musl` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-musl` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable-static-crt` | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc-static-crt.exe` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `stable-static-crt` | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc-static-crt.exe` | `v0.14.1` (8 releases) | static history | release digests | authoritative |
-| `alpha` | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc.exe` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc.exe` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-musl` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu-static-crt` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `darwin-arm64` | `clash-rs-aarch64-apple-darwin` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `darwin-x64` | `clash-rs-x86_64-apple-darwin` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha-gnu` | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-gnu` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha-gnu` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha-musl` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-musl` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha-static-crt` | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc-static-crt.exe` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
-| `alpha-static-crt` | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc-static-crt.exe` | `0.14.1-alpha+sha.700f0c2` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `stable` (default) | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc.exe` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable` (default) | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc.exe` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable` (default) | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-musl` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable` (default) | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu-static-crt` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable` (default) | `darwin-arm64` | `clash-rs-aarch64-apple-darwin` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable` (default) | `darwin-x64` | `clash-rs-x86_64-apple-darwin` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable-gnu` | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-gnu` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable-gnu` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable-musl` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-musl` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable-static-crt` | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc-static-crt.exe` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `stable-static-crt` | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc-static-crt.exe` | `v0.14.2` (8 releases) | static history | release digests | authoritative |
+| `alpha` | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc.exe` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc.exe` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-musl` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu-static-crt` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `darwin-arm64` | `clash-rs-aarch64-apple-darwin` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `darwin-x64` | `clash-rs-x86_64-apple-darwin` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha-gnu` | `linux-aarch64` | `clash-rs-aarch64-unknown-linux-gnu` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha-gnu` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-gnu` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha-musl` | `linux-amd64` | `clash-rs-x86_64-unknown-linux-musl` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha-static-crt` | `windows-x86_64` | `clash-rs-x86_64-pc-windows-msvc-static-crt.exe` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
+| `alpha-static-crt` | `windows-arm64` | `clash-rs-aarch64-pc-windows-msvc-static-crt.exe` | `0.14.2-alpha+sha.a19f831` (fallback) | commit: `github-api` `commits/{release}` → json `/sha`<br>stable: `github-api` `releases/latest` → json `/tag_name`<br>format `{stable}-alpha+sha.{commit}` | `github-release-metadata` → github-release-assets | parsed |
 
 ## Country MMDB (`country_mmdb`)
 
@@ -84,14 +84,14 @@ Registry `github-release`, owner `meow-rs`, repo `meow-rs`.
 | `stable` (default) | `darwin-x64` | `meow-{version}-x86_64-apple-darwin.tar.gz` | `v0.34.2` (8 releases) | static history | release digests | authoritative |
 | `stable-gnu` | `linux-aarch64` | `meow-{version}-aarch64-unknown-linux-gnu.tar.gz` | `v0.34.2` (8 releases) | static history | release digests | authoritative |
 | `stable-gnu` | `linux-amd64` | `meow-{version}-x86_64-unknown-linux-gnu.tar.gz` | `v0.34.2` (8 releases) | static history | release digests | authoritative |
-| `alpha` | `windows-x86_64` | `meow-{version}-x86_64-pc-windows-msvc.zip` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `windows-arm64` | `meow-{version}-aarch64-pc-windows-msvc.zip` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `linux-aarch64` | `meow-{version}-aarch64-unknown-linux-musl.tar.gz` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `linux-amd64` | `meow-{version}-x86_64-unknown-linux-musl.tar.gz` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `darwin-arm64` | `meow-{version}-aarch64-apple-darwin.tar.gz` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
-| `alpha` | `darwin-x64` | `meow-{version}-x86_64-apple-darwin.tar.gz` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
-| `alpha-gnu` | `linux-aarch64` | `meow-{version}-aarch64-unknown-linux-gnu.tar.gz` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
-| `alpha-gnu` | `linux-amd64` | `meow-{version}-x86_64-unknown-linux-gnu.tar.gz` | `alpha-387a890` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `windows-x86_64` | `meow-{version}-x86_64-pc-windows-msvc.zip` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `windows-arm64` | `meow-{version}-aarch64-pc-windows-msvc.zip` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `linux-aarch64` | `meow-{version}-aarch64-unknown-linux-musl.tar.gz` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `linux-amd64` | `meow-{version}-x86_64-unknown-linux-musl.tar.gz` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `darwin-arm64` | `meow-{version}-aarch64-apple-darwin.tar.gz` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha` | `darwin-x64` | `meow-{version}-x86_64-apple-darwin.tar.gz` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha-gnu` | `linux-aarch64` | `meow-{version}-aarch64-unknown-linux-gnu.tar.gz` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
+| `alpha-gnu` | `linux-amd64` | `meow-{version}-x86_64-unknown-linux-gnu.tar.gz` | `alpha-d2c4699` (fallback) | `github-release-metadata` → regex | `github-release-metadata` → github-release-assets | parsed |
 
 ## Mihomo (`mihomo`)
 
