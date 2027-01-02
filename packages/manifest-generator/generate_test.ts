@@ -1064,7 +1064,7 @@ test("the production template compiles and plans every alpha version", async () 
         "channel:stable windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
         "channel:stable+libc:gnu linux-aarch64,linux-amd64",
         "channel:stable+libc:musl linux-amd64",
-        "channel:stable+crt:static windows-x86_64,windows-arm64,darwin-arm64,darwin-x64",
+        "channel:stable+crt:static windows-x86_64,windows-arm64",
         "channel:alpha windows-x86_64,windows-arm64,linux-aarch64,linux-amd64,darwin-arm64,darwin-x64",
         "channel:alpha+libc:gnu linux-aarch64,linux-amd64",
         "channel:alpha+libc:musl linux-amd64",
