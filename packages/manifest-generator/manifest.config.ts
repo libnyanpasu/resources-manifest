@@ -282,13 +282,8 @@ const clashRs = resource({
       suffix: "static-crt",
       name: "static CRT",
       tag: "crt:static",
-      // The rolling tag no longer ships static-crt builds for macOS.
-      alphaArtifacts: CLASH_WINDOWS_STATIC_CRT,
-      artifacts: {
-        ...CLASH_WINDOWS_STATIC_CRT,
-        "darwin-arm64": "clash-rs-aarch64-apple-darwin-static-crt",
-        "darwin-x64": "clash-rs-x86_64-apple-darwin-static-crt",
-      },
+      // Upstream no longer ships static-crt builds for macOS (v0.14.0+ and rolling).
+      artifacts: CLASH_WINDOWS_STATIC_CRT,
     },
   ],
   tags: { ...GLIBC("2.39"), ...MUSL, ...STATIC_CRT },
